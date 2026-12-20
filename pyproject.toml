@@ -1,0 +1,40 @@
+[project]
+name = "django-admin-mfa"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "django>=6.1.4",
+]
+license = { file = "LICENSE" }
+classifiers = [
+    "Framework :: Django",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License"
+]
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+packages = ["admin_mfa"]
+include-package-data = true
+
+[dependency-groups]
+dev = [
+    "build>=1.2.2.post1",
+    "setuptools>=78.1.0",
+    "twine>=6.1.0",
+    "wheel>=0.45.1",
+]
+allauth = [
+    "django-allauth[mfa]>=65.23.2",
+]
+mfa = [
+    "django-mfa>=4.6.1",
+]
+
+
+[project.urls]
+Homepage = "https://github.com/RaphaelApeh/django-admin-mfa"
+Issue = "https://github.com/RaphaelApeh/django-admin-mfa/issues"
