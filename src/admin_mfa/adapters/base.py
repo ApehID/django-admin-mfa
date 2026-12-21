@@ -40,6 +40,8 @@ class Adapter(abc.ABC):
     def authentication_view(self, request, defualt=None, **kwargs):
         ...
 
+    def is_configured(request):
+        return True
 
     def get_name(self) -> str:
         if self.name:

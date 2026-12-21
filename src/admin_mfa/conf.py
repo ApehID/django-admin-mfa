@@ -22,7 +22,7 @@ class Settings:
 
     @property
     def METHODS(self):
-        return self._settings("METHODS", "totp")
+        return self._settings("METHODS", ("totp",))
 
     @property
     def ADAPTER(self):

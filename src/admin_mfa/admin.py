@@ -8,16 +8,22 @@ from django.template.response import TemplateResponse
 
 from .conf import settings
 from .adapters import get_adapter
-from .forms import MfaVerificationForm
+from .forms import MfaVerificationForm #noqa
 
 
 class MfaAdminSite(admin.AdminSite):
 
-    admin_verify_template = "admin/mfa/admin_verify.html"
+    # admin_verify_template = "admin/mfa/admin_verify.html"
     mfa_activation_template = "admin/mfa/activation.html"
     mfa_authentication_template = "admin/mfa/authentication.html"
     verification_form = MfaVerificationForm
 
+    def each_context(self, request):
+        ret = super().each_context(request)
+        ret.update({
+            "is_configured": get_adapter().is_configured(request)
+        })
+        return ret
 
     def has_permission(self, request):
         if not super().has_permission(request):
