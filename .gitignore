@@ -8,3 +8,10 @@ wheels/
 
 # Virtual environments
 .venv
+
+# docs
+docs/_build/
+
+.tox/
+.DS_Store
+MANIFEST
