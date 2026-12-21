@@ -1,0 +1,6 @@
+repos:
+  - repo: https://github.com/PyCQA/isort
+    rev: 9.0.2
+    hooks:
+      - id: isort
+        args: ["--diff", "--check-only"]
