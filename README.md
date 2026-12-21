@@ -1,5 +1,8 @@
 # Django Admin MFA
 
+> [!NOTE]
+> This project is currently in development.
+
 Add multi-factor authentication to the admin panel.
 
 ```sh

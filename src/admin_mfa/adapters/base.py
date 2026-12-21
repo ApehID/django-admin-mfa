@@ -29,9 +29,17 @@ class Adapter(abc.ABC):
             f"{self.get_name()}.process_verification() is not implemented."
         )
 
+    def extra_context(self, request):
+        return {}
+
     @abc.abstractmethod
-    def build_activation_context(self, request, **kwargs) -> dict:
+    def activation_view(self, request, defualt=None, **kwargs):
         ...
+
+    @abc.abstractmethod
+    def authentication_view(self, request, defualt=None, **kwargs):
+        ...
+
 
     def get_name(self) -> str:
         if self.name:

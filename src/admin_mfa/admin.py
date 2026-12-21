@@ -15,56 +15,54 @@ class MfaAdminSite(admin.AdminSite):
 
     admin_verify_template = "admin/mfa/admin_verify.html"
     mfa_activation_template = "admin/mfa/activation.html"
+    mfa_authentication_template = "admin/mfa/authentication.html"
     verification_form = MfaVerificationForm
 
 
     def has_permission(self, request):
-        base = super().has_permission(request)
-        return (
-            base and (get_adapter().is_enable(request.user) or \
-            settings.REQUIRED)
-        )
+        if not super().has_permission(request):
+            return False
+        if request.path == \
+            reverse("admin:mfa_activation", current_app=self.name):
+            return True
+        if settings.REQUIRED:
+            # TODO: add a is_verified method to check if the user has mfa activated.
+            return get_adapter().is_enabled(request.user)
+        return True
     
     def login(self, request, extra_context=None):
-        defualt = {}
-        if request.method == "POST":
-            defualt.update(
-                {REDIRECT_FIELD_NAME: reverse("admin:mfa_verify", current_app=self.name)}
-            )
-        defualt.update(extra_context or {})
-        return super().login(request, defualt)
+        # TODO: NOT SURE
+        if request.method == "GET" and self.has_permission(request):
+            return HttpResponseRedirect(reverse("admin:mfa_activation", current_app=self.name))
+        return super().login(request, extra_context)            
 
     @property
     def urls(self):
         my_urls = [
-            path("mfa/", self.admin_view(self.mfa_activation_template), name="mfa_activation")
+            path("mfa/", self.admin_view(self.mfa_activation_view), name="mfa_activation"),
+            path("mfa/authenticate/", self.admin_view(self.mfa_authentication_view), name="mfa_authenticate")
         ]
         return super().urls + my_urls
 
     @login_required
     def mfa_activation_view(self, request, **kwargs):
-        extra_context = get_adapter().build_activation_context(request)
+        extra_context = get_adapter().extra_context(request)
+        defualt = {
+            **self.each_context(request),
+            **extra_context,
+            "template_name": self.mfa_activation_template
+        }
         request.current_app = self.name
-        return TemplateResponse(
-            request,
-            self.mfa_activation_template,
-            extra_context
-        )
+        return get_adapter().activation_view(request, defualt, **kwargs)
 
     @login_required
-    def mfa_verification_view(self, request, **kwargs):
-        # kwargs.setdefault("form", self.verification_form(request.POST))
-        form_class = kwargs.get("form_class", self.verification_form)
-        form = form_class(request.POST or None)
-        if form.is_valid():
-            pass
-        return TemplateResponse(
-            request, 
-            self.mfa_verification_template
-        )
-    
-    # def _mfa_check_view(self, request):
-    #     if get_adapter().is_enable(request):
-    #         return HttpResponseRedirect(
-    #             reverse("admin:index", current_app=self.name)
-    #         )
+    def mfa_authentication_view(self, request, **kwargs):
+        extra_context = get_adapter().extra_context(request)
+        defualt = {
+            **self.each_context(request),
+            **extra_context,
+            "template_name": self.mfa_authentication_template
+        }
+        request.current_app = self.name
+        return get_adapter().authentication_view(request, defualt, kwargs)
+

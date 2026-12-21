@@ -14,4 +14,4 @@ docs/_build/
 
 .tox/
 .DS_Store
-MANIFEST
+MANIFEST.in
