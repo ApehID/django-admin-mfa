@@ -1,1 +1,32 @@
-from django.conf import settings #noqa
+from django.conf import settings as django_settings
+
+
+class Settings:
+
+    def __init__(self, name):
+        self.name = name
+
+    def _settings(self, key, default=None):
+        return getattr(self.name, {}).get(key, default)
+
+    def __getattr__(self, name):
+        return getattr(django_settings, name)
+
+    @property
+    def REQUIRED(self):
+        return self._settings("REQUIRED", True)
+
+    @property
+    def ISSUER(self):
+        return self._settings("ISSUER")
+
+    @property
+    def METHODS(self):
+        return self._settings("METHODS", "totp")
+
+    @property
+    def ADAPTER(self):
+        return self._settings("ADAPTER")
+
+
+settings = Settings("ADMIN_MFA")
