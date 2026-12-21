@@ -11,7 +11,7 @@ __all__ = [
 ]
 
 
-def get_adapter(self, request=None):
+def get_adapter(request=None) -> Adapter:
     try:
         adapter = import_string(settings.ADAPTER)
     except ImportError as err:
