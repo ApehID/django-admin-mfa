@@ -7,7 +7,7 @@ class Settings:
         self.name = name
 
     def _settings(self, key, default=None):
-        return getattr(self.name, {}).get(key, default)
+        return getattr(django_settings, self.name, {}).get(key, default)
 
     def __getattr__(self, name):
         return getattr(django_settings, name)
