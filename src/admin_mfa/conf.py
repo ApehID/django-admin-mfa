@@ -26,8 +26,8 @@ class Settings:
         return self._settings("METHODS", ("totp",))
 
     @property
-    def ADAPTER(self):
-        return self._settings("ADAPTER")
+    def BACKEND(self):
+        return self._settings("BACKEND")
 
 
 settings = Settings("ADMIN_MFA")

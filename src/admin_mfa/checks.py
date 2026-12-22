@@ -6,7 +6,7 @@ from .conf import settings
 @register
 def _check_defualt_backend(app_configs, **kwargs):
 
-    if not settings.ADAPTER:
+    if not settings.BACKEND:
         return [Error(
             '"admin_mfa" requires a defualt backend.'
             'e.g admin_mfa.backend.allauth.AllauthBackend'

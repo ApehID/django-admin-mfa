@@ -43,13 +43,13 @@ class MfaAdminSite(admin.AdminSite):
     @property
     def urls(self):
         my_urls = [
-            path("mfa/", self.admin_view(self.mfa_activation_view), name="mfa_activation"),
+            path("mfa/", self.admin_view(self.mfa_index_view), name="mfa_index"),
             path("mfa/authenticate/", self.admin_view(self.mfa_authentication_view), name="mfa_authenticate")
         ]
         return super().urls + my_urls
 
     @login_required
-    def mfa_activation_view(self, request, **kwargs):
+    def mfa_index_view(self, request, **kwargs):
         extra_context = get_backend().extra_context(request)
         defualt = {
             **self.each_context(request),
@@ -57,7 +57,7 @@ class MfaAdminSite(admin.AdminSite):
             "template_name": self.mfa_activation_template
         }
         request.current_app = self.name
-        return get_backend().activation_view(request, defualt, **kwargs)
+        return get_backend().index_view(request, defualt, **kwargs)
 
     @login_required
     def mfa_authentication_view(self, request, **kwargs):

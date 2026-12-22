@@ -5,7 +5,7 @@ from django.db.models import Model
 from django.http import HttpResponse
 
 
-class Backend(abc.ABC):
+class BaseBackend(abc.ABC):
 
     model = None
     name = None
@@ -14,7 +14,7 @@ class Backend(abc.ABC):
         self.request = request
 
     @abc.abstractmethod
-    def is_enabled(self, user):
+    def is_enabled(self, user, opt=None):
         return False
 
     def get_model(self) -> type[Model]:
@@ -33,7 +33,7 @@ class Backend(abc.ABC):
         return {}
 
     @abc.abstractmethod
-    def activation_view(self, request, defualt=None, **kwargs):
+    def index_view(self, request, defualt=None, **kwargs):
         ...
 
     @abc.abstractmethod
