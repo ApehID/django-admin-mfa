@@ -1,4 +1,7 @@
 # Django Admin MFA
+![Static Badge](https://img.shields.io/badge/in-development-red)
+[![GitHub repo](https://img.shields.io/badge/github-repo-blue?logo=github)](https://github.com/RaphaelApeh/django-admin-mfa)
+
 
 > [!NOTE]
 > This project is currently in development.
