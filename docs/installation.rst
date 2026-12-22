@@ -29,13 +29,13 @@ Installation
             "django.contrib.admin",
             # ...
         ]
-3. Add a defualt ``ADAPTER`` in `settings.py`:
+3. Add a defualt ``BACKEND`` in `settings.py`:
     
     .. code-block:: python
     
         ADMIN_MFA = {
         # e.g django-allauth
-        "ADAPTER": "admin_mfa.backends.allauth.AllauthBackend",
+        "BACKEND": "admin_mfa.backends.allauth.AllauthBackend",
         #  or django-mfa
         # "admin_mfa.backends.mfa.Mfa2Backend"
         }
