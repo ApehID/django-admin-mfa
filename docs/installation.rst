@@ -35,9 +35,9 @@ Installation
     
         ADMIN_MFA = {
         # e.g django-allauth
-        "ADAPTER": "admin_mfa.adapters.allauth.AllauthAdapter",
+        "ADAPTER": "admin_mfa.backends.allauth.AllauthBackend",
         #  or django-mfa
-        # "admin_mfa.adapters.mfa.Mfa2Adapter"
+        # "admin_mfa.backends.mfa.Mfa2Backend"
         }
 
     .. note::

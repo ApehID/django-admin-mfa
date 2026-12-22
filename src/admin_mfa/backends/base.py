@@ -1,11 +1,11 @@
 import abc
 
+from django.core.exceptions import ImproperlyConfigured
 from django.db.models import Model
 from django.http import HttpResponse
-from django.core.exceptions import ImproperlyConfigured
 
 
-class Adapter(abc.ABC):
+class Backend(abc.ABC):
 
     model = None
     name = None

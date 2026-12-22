@@ -8,6 +8,7 @@ class AdminMfaApp(AppConfig):
 
     def ready(self):
         from django.contrib.admin import site
+
         from .admin import MfaAdminSite
         site = MfaAdminSite()
 

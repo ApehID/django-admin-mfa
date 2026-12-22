@@ -23,6 +23,7 @@ include-package-data = true
 [dependency-groups]
 dev = [
     "build>=1.2.2.post1",
+    "isort>=9.0.2",
     "setuptools>=78.1.0",
     "shibuya>=2026.7.12",
     "sphinx>=9.1.1",

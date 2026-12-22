@@ -1,14 +1,13 @@
-from django.urls import path
 from django.contrib import admin
-from django.urls import reverse
 from django.contrib.auth import REDIRECT_FIELD_NAME
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseRedirect
 from django.template.response import TemplateResponse
+from django.urls import path, reverse
 
+from .backends import get_backend
 from .conf import settings
-from .adapters import get_adapter
-from .forms import MfaVerificationForm #noqa
+from .forms import MfaVerificationForm  # noqa
 
 
 class MfaAdminSite(admin.AdminSite):
@@ -20,7 +19,7 @@ class MfaAdminSite(admin.AdminSite):
     def each_context(self, request):
         ret = super().each_context(request)
         ret.update({
-            "is_configured": get_adapter().is_configured(request)
+            "is_configured": get_backend().is_configured(request)
         })
         return ret
 
@@ -32,7 +31,7 @@ class MfaAdminSite(admin.AdminSite):
             return True
         if settings.REQUIRED:
             # TODO: add a is_verified method to check if the user has mfa activated.
-            return get_adapter().is_enabled(request.user)
+            return get_backend().is_enabled(request.user)
         return True
     
     def login(self, request, extra_context=None):
@@ -51,23 +50,23 @@ class MfaAdminSite(admin.AdminSite):
 
     @login_required
     def mfa_activation_view(self, request, **kwargs):
-        extra_context = get_adapter().extra_context(request)
+        extra_context = get_backend().extra_context(request)
         defualt = {
             **self.each_context(request),
             **extra_context,
             "template_name": self.mfa_activation_template
         }
         request.current_app = self.name
-        return get_adapter().activation_view(request, defualt, **kwargs)
+        return get_backend().activation_view(request, defualt, **kwargs)
 
     @login_required
     def mfa_authentication_view(self, request, **kwargs):
-        extra_context = get_adapter().extra_context(request)
+        extra_context = get_backend().extra_context(request)
         defualt = {
             **self.each_context(request),
             **extra_context,
             "template_name": self.mfa_authentication_template
         }
         request.current_app = self.name
-        return get_adapter().authentication_view(request, defualt, kwargs)
+        return get_backend().authentication_view(request, defualt, kwargs)
 
