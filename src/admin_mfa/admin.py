@@ -12,7 +12,7 @@ from .forms import MfaVerificationForm  # noqa
 
 class MfaAdminSite(admin.AdminSite):
 
-    mfa_activation_template = "admin/mfa/activation.html"
+    mfa_index_template = "admin/mfa/index.html"
     mfa_authentication_template = "admin/mfa/authentication.html"
     verification_form = MfaVerificationForm
 
@@ -54,7 +54,7 @@ class MfaAdminSite(admin.AdminSite):
         defualt = {
             **self.each_context(request),
             **extra_context,
-            "template_name": self.mfa_activation_template
+            "template_name": self.mfa_index_template
         }
         request.current_app = self.name
         return get_backend().index_view(request, defualt, **kwargs)

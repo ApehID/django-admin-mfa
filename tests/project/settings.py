@@ -8,11 +8,15 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.humanize",
+    "allauth",
+    "allauth.account",
+    "allauth.mfa",
 ]
 
 SECRET_KEY = "not_a_good_secret_key"
-
+ROOT_URLCONF = "tests.project.urls"
 DEBUG = True
+STATIC_URL = "static/"
 
 TEMPLATES = [
     {
@@ -44,6 +48,8 @@ MIDDLEWARE = (
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+
+    "allauth.account.middleware.AccountMiddleware",
 )
 
 LANGUAGE_CODE = "en-us"
@@ -59,4 +65,14 @@ CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.dummy.DummyCache",
     }
+}
+
+AUTHENTICATION_BACKENDS = (
+    "django.contrib.auth.backends.ModelBackend",
+    "allauth.account.auth_backends.AuthenticationBackend",
+)
+
+ADMIN_MFA = {
+    "BACKEND": "admin_mfa.backends.allauth.AllauthBackend",
+    "REQUIRED": True
 }
