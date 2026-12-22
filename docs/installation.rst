@@ -1,0 +1,38 @@
+Installation
+============
+
+Requirements
+------------
+
+Python 3.11+
+Django 5.2+
+
+Installation
+------------
+
+1. Install:
+    .. code-block:: bash
+        pip install django-admin-mfa[mfa] # django-mfa
+        pip install django-admin-mfa[allauth] # django-allauth
+        pip install django-admin-mfa[2fa] # two-factor
+
+2. Add ``admin_mfa`` to your ``INSTALLED_APPS``:
+    .. code-block:: python
+        INSTALLED_APPS = [
+            ...,
+            "admin_mfa", # before django.contrib.admin
+            "django.contrib.admin",
+            # ...
+        ]
+3. Add a defualt ``ADAPTER`` in `settings.py`:
+    .. code-block:: python
+        ADMIN_MFA = {
+        # e.g django-allauth
+        "ADAPTER": "admin_mfa.adapters.allauth.AllauthAdapter",
+        #  or django-mfa
+        # "admin_mfa.adapters.mfa.Mfa2Adapter"
+        }
+
+    ..note::
+
+        ``django-admin-mfa`` does not implement multi-factor authentication, it integrates with existing mfa liberaries or custom mfa implementation.
