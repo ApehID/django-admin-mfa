@@ -6,12 +6,16 @@
 django admin mfa documentation
 ==============================
 
-Add your content using ``reStructuredText`` syntax. See the
-`reStructuredText <https://www.sphinx-doc.org/en/master/usage/restructuredtext/index.html>`_
-documentation for details.
+*Multi-Factor Authentication(MFA) to the Django Admin site*
 
+----
+
+Welcome to the documentation for django-admin-mfa.
+
+Django Admin MFA is a reusable Django application that adds an additional layer of security to the Django administration interface.
 
 .. toctree::
-   :maxdepth: 2
+   :maxdepth: 1
    :caption: Contents:
-
+   
+   installation

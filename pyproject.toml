@@ -5,14 +5,14 @@ description = "Add multi-factor authentication to the admin panel."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "django>=6.1.4",
+    "django>=5.0",
 ]
 license = { file = "LICENSE" }
 classifiers = [
     "Framework :: Django",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: MIT License"
+    "License :: OSI Approved :: ISC License"
 ]
 
 [tool.setuptools]
