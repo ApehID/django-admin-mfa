@@ -8,7 +8,6 @@
 
 from datetime import date
 
-
 project = "django-admin-mfa"
 copyright = f"{date.today().year}, Raphael Apeh"
 author = "Raphael Apeh"

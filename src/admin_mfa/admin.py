@@ -102,7 +102,7 @@ class MfaAdminSite(admin.AdminSite):
                 self.admin_view(self.mfa_recovery_codes_view),
                 name="mfa_recovery_codes",
             ),
-            *get_backend().extra_urls(self)
+            *get_backend().extra_urls(self),
         ]
         return my_urls + super().get_urls()
 

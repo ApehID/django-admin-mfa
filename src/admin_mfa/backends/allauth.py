@@ -6,10 +6,9 @@ from allauth.mfa.models import Authenticator
 from allauth.mfa.recovery_codes import views as recovery_views
 from allauth.mfa.stages import AuthenticateStage
 from allauth.mfa.totp import views as totp_views
-from django.urls import path
 from allauth.mfa.utils import is_mfa_enabled
 from django.http import HttpResponseRedirect
-from django.urls import reverse
+from django.urls import path, reverse
 from django.utils.decorators import method_decorator
 
 from .base import BaseBackend
@@ -80,9 +79,7 @@ class AllauthBackend(BaseBackend):
 
     def generate_recovery_code_view(self, request, default=None, **kwargs):
         default = default or {}
-        default.update({
-            "template_name": self.mfa_generate_recovery_template
-        })
+        default.update({"template_name": self.mfa_generate_recovery_template})
         return self._set_view(
             recovery_views.GenerateRecoveryCodesView, request, default, **kwargs
         )
@@ -98,7 +95,7 @@ class AllauthBackend(BaseBackend):
                 "mfa/recovery_codes/generate/",
                 site.admin_view(self.generate_recovery_code_view),
                 name="mfa_recovery_generate",
-            )
+            ),
         ]
         return urls
 
