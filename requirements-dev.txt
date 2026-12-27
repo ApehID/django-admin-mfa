@@ -11,7 +11,6 @@ cryptography==51.0.1
 distlib==0.4.5
 djade==1.10.0
 django==6.1.4
--e file:///C:/Users/User/Desktop/workspace/django-admin-mfa
 django-allauth==65.23.2
 django-formtools==2.7
 django-mfa==4.6.1
@@ -39,6 +38,7 @@ markupsafe==3.0.4
 mdurl==0.1.2
 more-itertools==11.2.1
 mypy-extensions==1.2.0
+myst-parser
 nh3==0.3.8
 nodeenv==1.12.0
 packaging==26.4
