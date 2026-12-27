@@ -17,7 +17,7 @@ from .base import BaseBackend
 class AdminMfaActivateTOTPView(totp_views.ActivateTOTPView):
     def get_success_url(self):
         if self.did_generate_recovery_codes:
-            return reverse("admin:mfa_recovery_codes")
+            return reverse("admin_mfa:recovery_codes")
         return reverse("admin:index")
 
 
@@ -43,11 +43,11 @@ class AdminMfaAuthenticateView(views.AuthenticateView):
 class AllauthBackend(BaseBackend):
     name = "allauth"
     model = Authenticator
-    index_template = "admin/mfa/backends/allauth/index.html"
-    authentication_template = "admin/mfa/backends/allauth/authentication.html"
-    activate_form_template = "admin/mfa/backends/allauth/activate_form.html"
-    recovery_code_template = "admin/mfa/backends/allauth/recovery_codes.html"
-    mfa_generate_recovery_template = "admin/mfa/recovery_code_gen.html"
+    index_template = "admin_mfa/allauth/index.html"
+    authentication_template = "admin_mfa/allauth/authentication.html"
+    activate_form_template = "admin_mfa/allauth/activate_form.html"
+    recovery_code_template = "admin_mfa/allauth/recovery_codes.html"
+    mfa_generate_recovery_template = "admin_mfa/recovery_code_gen.html"
 
     def is_enabled(self, user, opt=None):
         return is_mfa_enabled(user, opt)
@@ -55,7 +55,7 @@ class AllauthBackend(BaseBackend):
     def index_view(self, request, default=None, **kwargs):
         return self._set_view(views.IndexView, request, default, **kwargs)
 
-    def authentication_view(self, request, default=None, **kwargs):
+    def authenticate_view(self, request, default=None, **kwargs):
         return self._set_view(AdminMfaAuthenticateView, request, default, **kwargs)
 
     def reauthenticate_view(self, request, default=None, **kwargs):
@@ -89,12 +89,12 @@ class AllauthBackend(BaseBackend):
             path(
                 "mfa/recovery_codes/download/",
                 site.admin_view(self.download_recovery_view),
-                name="mfa_download_recovery",
+                name="download_recovery",
             ),
             path(
                 "mfa/recovery_codes/generate/",
                 site.admin_view(self.generate_recovery_code_view),
-                name="mfa_recovery_generate",
+                name="recovery_generate",
             ),
         ]
         return urls
@@ -104,5 +104,5 @@ class AllauthBackend(BaseBackend):
         allauth_perform_login(request, user, redirect_url)
         redirect_url = redirect_url or reverse("admin:index")
         if self.is_enabled(user):
-            redirect_url = reverse("admin:mfa_authenticate")
+            redirect_url = reverse("admin_mfa:authenticate")
         return HttpResponseRedirect(redirect_url)

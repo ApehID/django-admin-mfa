@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth import REDIRECT_FIELD_NAME
 from django.http import HttpResponseRedirect
-from django.urls import path, reverse
+from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
 from .backends import get_backend
@@ -10,42 +10,10 @@ from .views import AdminMfaLoginView
 
 
 class MfaAdminSite(admin.AdminSite):
-    mfa_index_template = "admin/mfa/index.html"
-    mfa_authentication_template = "admin/mfa/authentication.html"
-    mfa_activate_template = "admin/mfa/activate.html"
-    mfa_deactivate_template = "admin/mfa/deactivate.html"
-    mfa_reauthenticate_template = "admin/mfa/reauthenticate.html"
-    mfa_recovery_codes_template = "admin/mfa/recovery_codes.html"
-
-    def each_context(self, request):
-        ret = super().each_context(request)
-        ret.update(
-            {
-                "mfa_backend": get_backend(request),
-                "is_configured": get_backend(request).is_configured(request),
-            }
-        )
-        return ret
-
-    def mfa_context(self, request, template_name, **kwargs):
-        extra_context = get_backend().extra_context(request)
-        context = {
-            "extra_context": {
-                **self.each_context(request),
-                **extra_context,
-            },
-            "template_name": template_name,
-            **kwargs,
-        }
-        return context
-
     def has_permission(self, request):
         if not super().has_permission(request):
             return False
-        if request.path == reverse("admin:mfa_index", current_app=self.name):
-            return True
         if settings.REQUIRED:
-            # TODO: add a is_verified method to check if the user has mfa activated.
             return get_backend().is_enabled(request.user)
         return True
 
@@ -73,85 +41,3 @@ class MfaAdminSite(admin.AdminSite):
         }
         request.current_app = self.name
         return AdminMfaLoginView.as_view(**context)(request)
-
-    def get_urls(self):
-        my_urls = [
-            path("mfa/", self.admin_view(self.mfa_index_view), name="mfa_index"),
-            path(
-                "mfa/authenticate/",
-                self.mfa_authentication_view,
-                name="mfa_authenticate",
-            ),
-            path(
-                "mfa/reauthenticate/",
-                self.admin_view(self.mfa_reauthenticate_view),
-                name="mfa_reauthenticate",
-            ),
-            path(
-                "mfa/activate/",
-                self.admin_view(self.mfa_activate_view),
-                name="mfa_activate",
-            ),
-            path(
-                "mfa/deactivate/",
-                self.admin_view(self.mfa_deactivate_view),
-                name="mfa_deactivate",
-            ),
-            path(
-                "mfa/recovery_codes/",
-                self.admin_view(self.mfa_recovery_codes_view),
-                name="mfa_recovery_codes",
-            ),
-            *get_backend().extra_urls(self),
-        ]
-        return my_urls + super().get_urls()
-
-    def mfa_index_view(self, request, **kwargs):
-        default = self.mfa_context(
-            request, settings.TEMPLATES.get("index") or self.mfa_index_template
-        )
-        request.current_app = self.name
-        return get_backend().index_view(request, default, **kwargs)
-
-    def mfa_authentication_view(self, request, **kwargs):
-        default = self.mfa_context(
-            request,
-            settings.TEMPLATES.get("authentication")
-            or self.mfa_authentication_template,
-        )
-        request.current_app = self.name
-        return get_backend().authentication_view(request, default, **kwargs)
-
-    def mfa_reauthenticate_view(self, request, **kwargs):
-        default = self.mfa_context(
-            request,
-            settings.TEMPLATES.get("reauthenticate")
-            or self.mfa_reauthenticate_template,
-        )
-        request.current_app = self.name
-        return get_backend().reauthenticate_view(request, default, **kwargs)
-
-    def mfa_activate_view(self, request, **kwargs):
-        default = self.mfa_context(
-            request, settings.TEMPLATES.get("activate") or self.mfa_activate_template
-        )
-        request.current_app = self.name
-        return get_backend().totp_activate_view(request, default, **kwargs)
-
-    def mfa_recovery_codes_view(self, request, **kwargs):
-        default = self.mfa_context(
-            request,
-            settings.TEMPLATES.get("recovery_codes")
-            or self.mfa_recovery_codes_template,
-        )
-        request.current_app = self.name
-        return get_backend().recovery_codes_view(request, default, **kwargs)
-
-    def mfa_deactivate_view(self, request, **kwargs):
-        default = self.mfa_context(
-            request,
-            settings.TEMPLATES.get("deactivate") or self.mfa_deactivate_template,
-            success_url=reverse("admin:mfa_index", current_app=self.name),
-        )
-        request.current_app = self.name
-        return get_backend().totp_deactivate_view(request, default, **kwargs)

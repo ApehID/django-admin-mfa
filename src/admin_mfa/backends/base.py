@@ -28,7 +28,10 @@ class BaseBackend(abc.ABC):
         return self.model
 
     def extra_context(self, request):
-        return {}
+        return {
+            "mfa_backend": self,
+            "is_configured": self.is_configured(request),
+        }
 
     def extra_urls(self, site):
         return []
@@ -37,7 +40,7 @@ class BaseBackend(abc.ABC):
     def index_view(self, request, default=None, **kwargs): ...
 
     @abc.abstractmethod
-    def authentication_view(self, request, default=None, **kwargs): ...
+    def authenticate_view(self, request, default=None, **kwargs): ...
 
     @abc.abstractmethod
     def totp_activate_view(self, request, default=None, **kwargs): ...

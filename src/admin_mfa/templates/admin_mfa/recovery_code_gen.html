@@ -12,7 +12,7 @@
 {% block breadcrumbs %}
 <div class="breadcrumbs">
     <a href="{% url 'admin:index' %}">{% translate "Home" %}</a>
-    &rsaquo; <a href="{% url 'admin:mfa_recovery_codes' %}">{% translate "Recovery Codes" %}</a>
+    &rsaquo; <a href="{% url 'admin_mfa:recovery_codes' %}">{% translate "Recovery Codes" %}</a>
     &rsaquo; {% translate "Generate" %}
 </div>
 {% endblock %}
@@ -33,12 +33,12 @@
             {% blocktranslate %}Are you sure?{% endblocktranslate %}
         </p>
 
-        <form method="post" action="{% url 'admin:mfa_recovery_generate' %}">
+        <form method="post" action="{% url 'admin_mfa:recovery_generate' %}">
             {% csrf_token %}
             {{ form.as_p }}
             <div class="recovery-actions">
                 <button type="submit" class="button{% if unused_code_count %} danger{% else %} default{% endif %}">{% translate "Generate" %}</button>
-                <a href="{% url 'admin:mfa_recovery_codes' %}">{% translate "Cancel" %}</a>
+                <a href="{% url 'adminmfa:recovery_codes' %}">{% translate "Cancel" %}</a>
             </div>
         </form>
     </div>

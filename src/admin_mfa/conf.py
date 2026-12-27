@@ -32,5 +32,9 @@ class Settings:
     def TEMPLATES(self):
         return self._settings("TEMPLATES", {})
 
+    @property
+    def ADMIN_SITE(self):
+        return self._settings("ADMIN_SITE", None)
+
 
 settings = Settings("ADMIN_MFA")

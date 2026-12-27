@@ -15,10 +15,10 @@
 
         <div class="recovery-actions">
             {% if can_download_codes %}
-                <a class="button" href="{% url 'admin:mfa_download_recovery' %}">{% translate "Download codes" %}</a>
+                <a class="button" href="{% url 'admin_mfa:download_recovery' %}">{% translate "Download codes" %}</a>
             {% endif %}
             {% if can_generate_codes %}
-                <a class="button" href="{% url 'admin:mfa_recovery_generate' %}">{% translate "Generate new codes" %}</a>
+                <a class="button" href="{% url 'admin_mfa:recovery_generate' %}">{% translate "Generate new codes" %}</a>
             {% endif %}
         </div>
 

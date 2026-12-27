@@ -13,7 +13,7 @@
 {% block breadcrumbs %}
 <div class="breadcrumbs">
   <a href="{% url 'admin:index' %}">{% translate "Home" %}</a>
-  &rsaquo; <a href="{% url 'admin:mfa_index' %}">{% translate "Two-Factor Authentication" %}</a>
+  &rsaquo; <a href="{% url 'admin_mfa:index' %}">{% translate "Two-Factor Authentication" %}</a>
   &rsaquo; {% translate "Deactivate Authenticator App" %}
 </div>
 {% endblock %}
@@ -24,12 +24,12 @@
 <div id="content-main" class="mfa-deactivate">
   <p>{% blocktranslate %}You are about to deactivate authenticator app based authentication. Are you sure?{% endblocktranslate %}</p>
 
-  <form method="post" action="{% url 'admin:mfa_deactivate' %}">
+  <form method="post" action="{% url 'admin_mfa:deactivate' %}">
     {% csrf_token %}
     {{ form.as_p }}
     <div class="mfa-actions">
       <button type="submit" class="button mfa-danger">{% translate "Deactivate" %}</button>
-      <a class="button cancel-link" href="{% url 'admin:mfa_index' %}">{% translate "Cancel" %}</a>
+      <a class="button cancel-link" href="{% url 'admin_mfa:index' %}">{% translate "Cancel" %}</a>
     </div>
   </form>
 </div>

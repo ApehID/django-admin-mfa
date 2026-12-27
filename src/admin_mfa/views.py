@@ -1,8 +1,10 @@
 from django.contrib.auth.mixins import AccessMixin
 from django.contrib.auth.views import LoginView
+from django.urls import reverse
 from django.views.generic import TemplateView
 
 from .backends import get_backend
+from .conf import settings
 
 
 class BaseAdminMfaMixin(AccessMixin):
@@ -17,27 +19,23 @@ class BaseAdminMfaMixin(AccessMixin):
         extra_context = self.backend.extra_context(request)
         context = {
             "extra_context": {
-                **self.each_context(request),
+                **self.site.each_context(request),
                 **extra_context,
+                **self.get_context_data(),
             },
             "template_name": self.template_name,
             **kwargs,
         }
         return context
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context.update(self.mfa_context(self.request))
-        return context
-
     def dispatch(self, request, *args, **kwargs):
         assert self.site is not None
-        if self.site.has_permission(request):
+        if not self.site.has_permission(request):
             return self.handle_no_permission()
         if not self.view_name:
             return super().dispatch(request, *args, **kwargs)
         view = getattr(self.backend, self.view_name)
-        return view(request, self.get_context_data(**kwargs))
+        return view(request, self.mfa_context(request), **kwargs)
 
 
 class AdminMfaLoginView(LoginView):
@@ -53,4 +51,37 @@ class AdminMfaLoginView(LoginView):
 
 
 class AdminMfaIndexView(BaseAdminMfaMixin, TemplateView):
-    pass
+    template_name = settings.TEMPLATES.get("index") or "admin_mfa/index.html"
+    view_name = "index_view"
+
+
+class AdminMfaActivateView(BaseAdminMfaMixin, TemplateView):
+    template_name = settings.TEMPLATES.get("activate") or "admin_mfa/activate.html"
+    view_name = "totp_activate_view"
+
+
+class AdminMfaDeactivateView(BaseAdminMfaMixin, TemplateView):
+    template_name = settings.TEMPLATES.get("deactivate") or "admin_mfa/deactivate.html"
+    view_name = "totp_deactivate_view"
+
+    def mfa_context(self, request, **kwargs):
+        kwargs.setdefault("success_url", reverse("admin_mfa:index"))
+        return super().mfa_context(request, **kwargs)
+
+
+class AdminMfaAuthenticateView(BaseAdminMfaMixin, TemplateView):
+    template_name = (
+        settings.TEMPLATES.get("authenticate") or "admin_mfa/authenticate.html"
+    )
+
+    def dispatch(self, request, *args, **kwargs):
+        return self.backend.authenticate_view(
+            request, self.get_context_data(), **kwargs
+        )
+
+
+class AdminMfaRecoveryCodesView(BaseAdminMfaMixin, TemplateView):
+    template_name = (
+        settings.TEMPLATES.get("recovery_codes") or "admin_mfa/recovery_codes.html"
+    )
+    view_name = "recovery_codes_view"

@@ -1,6 +1,6 @@
 {% load i18n %}
 
-<form method="post" action="{% url 'admin:mfa_activate' %}" novalidate>
+<form method="post" action="{% url 'admin_mfa:activate' %}" novalidate>
 {% csrf_token %}
 <div class="module">
     <img class="mfa-qr" src="{{ totp_svg_data_uri }}" alt="{{ form.secret }}">

@@ -22,7 +22,7 @@ API Reference
 
         :returns: HttpResponse
 
-    .. py:method:: authentication_view(request, default=None, **kwargs)
+    .. py:method:: authenticate_view(request, default=None, **kwargs)
 
         Handle the MFA login.
 
