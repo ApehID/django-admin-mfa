@@ -1,6 +1,6 @@
 # Django Allauth Configuration
 
-Setting up ``django_admin_mfa`` and django allauth in your is simple.
+Setting up ``django_admin_mfa`` and django allauth in your project is simple.
 
 
 1. Add ``admin_mfa`` and ``allauth.mfa`` to ``INSTALLED_APPS``:

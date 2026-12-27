@@ -20,6 +20,8 @@ Adding ``django_admin_mfa`` to an existing project is very easy.
         pip install django-admin-mfa[mfa] # django-mfa
         pip install django-admin-mfa[allauth] # django-allauth
         pip install django-admin-mfa[mfa2] # djano-mfa2
+        # Or from github
+        pip install git+https://github.com/RaphaelApeh/django-admin-mfa
 
 2. Add ``admin_mfa`` to your ``INSTALLED_APPS``:
 
