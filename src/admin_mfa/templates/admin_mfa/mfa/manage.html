@@ -1,0 +1,111 @@
+{% extends "admin/base_site.html" %}
+{% load i18n otp_tags %}
+
+{% block title %}{% trans "Two-factor authentication" %} | {{ site_title|default:_("Django site admin") }}{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'admin_mfa/css/base.css' %}">
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} mfa-manage{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">{% trans "Home" %}</a>
+  &rsaquo; {% trans "Two-factor authentication" %}
+</div>
+{% endblock %}
+
+{% block content_title %}<h1>{% trans "Two-factor authentication" %}</h1>{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <p>{% trans "Add a second step to your sign-in so a stolen password isn't enough on its own." %}</p>
+
+  {% if mfa_enrollment_required %}
+  <ul class="messagelist" role="alert">
+    <li class="warning">
+      <strong>{% trans "Two-factor authentication is required for your account." %}</strong>
+      {% trans "Add a method below to continue. Until you do, the rest of the site is unavailable." %}
+    </li>
+  </ul>
+  {% endif %}
+
+  <div class="module mfa-module">
+    <h2>{% trans "Your methods" %}</h2>
+    {% if authenticators %}
+    {% trans "Remove this method?" as confirm_message %}
+    <table>
+      <tbody>
+        {% for authenticator in authenticators %}
+        <tr>
+          <th scope="row">
+            {{ authenticator.get_type_display }}{% if authenticator.name %} &mdash; {{ authenticator.name }}{% endif %}{% if authenticator.type == "email" and authenticator.data.address %} &mdash; {{ authenticator.data.address|mask_email }}{% endif %}
+          </th>
+          <td class="quiet">
+            {% blocktrans with created=authenticator.created_at|date:"j M Y" %}Added {{ created }}{% endblocktrans %}
+            {% if authenticator.last_used_at %}
+            &middot; {% blocktrans with used=authenticator.last_used_at|date:"j M Y" %}last used {{ used }}{% endblocktrans %}
+            {% endif %}
+          </td>
+          <td class="mfa-action">
+            {% if authenticator.type != "webauthn" or not owned_by_enterprise %}
+            <form method="post" action="{% url 'mfa:manage' %}">
+              {% csrf_token %}
+              <input type="hidden" name="pk" value="{{ authenticator.pk }}">
+              <button type="submit" class="button mfa-delete"
+                      onclick="return confirm('{{ confirm_message|escapejs }}')">
+                {% comment %}
+                  Context, not a bare msgid: "Remove" is generic enough that
+                  django.contrib.admin ships its own translation of it, and
+                  whichever app INSTALLED_APPS lists FIRST wins the shared key.
+                  Admin is listed first in nearly every project, so without this
+                  the button renders with admin's wording in every language
+                  admin translates. See test_i18n.py's collision test.
+                {% endcomment %}
+                {% trans "Remove" context "second-factor method" %}
+              </button>
+            </form>
+            {% else %}
+            <span class="quiet">{% trans "Managed by your organization" %}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="quiet">{% trans "You haven't set up two-factor authentication yet." %}</p>
+    {% endif %}
+  </div>
+
+  <div class="module mfa-module">
+    <h2>{% trans "Add a method" %}</h2>
+    {% if available_adapters %}
+    <table>
+      <tbody>
+        {% for adapter in available_adapters %}
+        <tr>
+          <th scope="row">
+            <a class="addlink" href="{% url 'mfa:enroll_factor' adapter.type %}">{{ adapter.verbose_name }}</a>
+          </th>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="quiet">{% trans "There is nothing left to add." %}</p>
+    {% endif %}
+  </div>
+
+  <div class="module mfa-module">
+    <h2>{% trans "Recovery codes" %}</h2>
+    <p>
+      {% blocktrans count remaining=recovery_codes_remaining %}{{ remaining }} code remaining.{% plural %}{{ remaining }} codes remaining.{% endblocktrans %}
+      {% trans "Use one to sign in if you lose access to your other methods." %}
+    </p>
+    <p><a href="{% url 'mfa:recovery_codes' %}">{% trans "View recovery codes" %}</a></p>
+  </div>
+</div>
+{% endblock %}

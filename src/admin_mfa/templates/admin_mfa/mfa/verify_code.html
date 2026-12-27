@@ -1,0 +1,46 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}{% trans "Enter your code" %} | {{ site_title|default:_("Django site admin") }}{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'admin/css/login.css' %}">
+<link rel="stylesheet" href="{% static 'admin_mfa/css/base.css' %}">
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} login{% endblock %}
+{% block usertools %}{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <h1>{% trans "Enter your code" %}</h1>
+  <p>{% trans "Open your authenticator app and enter the six-digit code it shows." %}</p>
+
+  <form accept-charset="UTF-8" method="post" action="">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+
+    <p class="errornote" id="id_code_error" role="alert"{% if not error_message %} hidden{% endif %}>{{ error_message }}</p>
+
+    <div class="form-row">
+      <label for="id_code">{% trans "Six-digit code" %}</label>
+      <input id="id_code" type="text" name="code" value=""
+             inputmode="numeric" pattern="[0-9]*" maxlength="6"
+             autocomplete="one-time-code" spellcheck="false" autofocus
+             aria-describedby="id_code_error">
+    </div>
+
+    <div class="submit-row">
+      <input type="submit" value="{% trans "Verify" %}">
+    </div>
+  </form>
+
+  <p class="mfa-alt"><a href="{% url 'mfa:verify' %}">{% trans "Use another method" %}</a></p>
+</div>
+{% endblock %}

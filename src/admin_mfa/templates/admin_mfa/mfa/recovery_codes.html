@@ -1,0 +1,66 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Recovery codes" %} | {{ site_title|default:_("Django site admin") }}{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'admin_mfa/css/base.css' %}">
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">{% trans "Home" %}</a>
+  &rsaquo; <a href="{% url 'admin:index' %}">{% trans "Two-factor authentication" %}</a>
+  &rsaquo; {% trans "Recovery codes" %}
+</div>
+{% endblock %}
+
+{% block content_title %}<h1>{% trans "Recovery codes" %}</h1>{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  {% if codes %}
+  <ul class="messagelist">
+    <li class="warning">{% trans "Save these somewhere safe. Each code works once, and this is the only time they'll be shown." %}</li>
+  </ul>
+
+  <div class="module mfa-module">
+    <h2>{% trans "Recovery codes" %}</h2>
+    <div class="mfa-codes">
+      {% for code in codes %}
+      <p class="recovery-code">{{ code }}</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% comment %}
+    The download is built client-side, from the codes already rendered above,
+    so the server never has to hold onto the plaintext beyond this one
+    response -- see django_mfa/views/manage.py:recovery_codes.
+  {% endcomment %}
+  <div class="submit-row mfa-actions">
+    <a id="mfa-download-codes" download="recovery_codes.txt" class="button">{% trans "Download" %}</a>
+    <a href="{{ next_url }}" class="closelink">{% trans "Done" %}</a>
+  </div>
+  <script>
+    (function () {
+      var nodes = document.querySelectorAll(".recovery-code");
+      var codes = Array.prototype.map.call(nodes, function (el) {
+        return el.textContent.trim();
+      });
+      document.getElementById("mfa-download-codes").href =
+        URL.createObjectURL(new Blob([codes.join("\n") + "\n"],
+                                     {type: "text/plain"}));
+    })();
+  </script>
+  {% else %}
+  <div class="module mfa-module">
+    <p>{% trans "Your recovery codes were generated earlier and can't be shown again. If you've lost them, remove and re-add two-factor authentication to get a fresh set." %}</p>
+  </div>
+  <div class="submit-row mfa-actions">
+    <a href="{{ next_url }}" class="closelink">{% trans "Done" %}</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

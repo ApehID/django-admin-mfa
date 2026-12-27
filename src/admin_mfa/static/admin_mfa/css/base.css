@@ -61,3 +61,43 @@
 .recovery-actions .button.danger:hover,
 .recovery-actions .button.danger:focus { background: var(--delete-button-hover-bg); }
 .recovery-actions .button:focus-visible { outline: 2px solid var(--link-fg); outline-offset: 2px; }
+.mfa-qr { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; margin-bottom: 20px; }
+/* A white backing keeps the QR code scannable in dark mode. */
+.mfa-qr-code { background: #fff; padding: 12px; line-height: 0; }
+.mfa-secret code { display: inline-block; margin-top: 4px; user-select: all; word-break: break-all; }
+#id_code { width: 8em; font-size: 1.25rem; letter-spacing: 0.2em; text-align: center; }
+.mfa-module table { width: 100%; }
+.mfa-module td { vertical-align: middle; }
+.mfa-module td.mfa-action { text-align: right; white-space: nowrap; }
+.mfa-module p { padding: 8px 10px; margin: 0; }
+.button.mfa-delete { background: var(--delete-button-bg); }
+.button.mfa-delete:hover,
+.button.mfa-delete:focus { background: var(--delete-button-hover-bg); }
+.mfa-module > p { padding: 8px 10px; margin: 0; }
+.mfa-codes {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(12em, 1fr));
+gap: 8px;
+padding: 10px;
+}
+.mfa-codes .recovery-code {
+margin: 0;
+padding: 6px 8px;
+border: 1px solid var(--hairline-color);
+border-radius: 4px;
+font-family: var(--font-family-monospace, monospace);
+text-align: center;
+user-select: all;
+}
+.mfa-actions { display: flex; gap: 8px; align-items: center; }
+.mfa-actions a.button { padding: 10px 15px; }
+.login .form-row label { display: block; margin-bottom: 4px; }
+.login #id_code {
+box-sizing: border-box;
+width: 100%;
+font-size: 1.5rem;
+letter-spacing: 0.3em;
+text-align: center;
+}
+.login .submit-row input { width: 100%; }
+.mfa-alt { text-align: center; }
