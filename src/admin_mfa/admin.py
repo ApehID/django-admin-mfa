@@ -16,7 +16,6 @@ class MfaAdminSite(admin.AdminSite):
     mfa_deactivate_template = "admin/mfa/deactivate.html"
     mfa_reauthenticate_template = "admin/mfa/reauthenticate.html"
     mfa_recovery_codes_template = "admin/mfa/recovery_codes.html"
-    mfa_generate_recovery_template = "admin/mfa/recovery_code_gen.html"
 
     def each_context(self, request):
         ret = super().each_context(request)
@@ -103,16 +102,7 @@ class MfaAdminSite(admin.AdminSite):
                 self.admin_view(self.mfa_recovery_codes_view),
                 name="mfa_recovery_codes",
             ),
-            path(
-                "mfa/recovery_codes/download/",
-                self.admin_view(self.mfa_download_recovery_view),
-                name="mfa_download_recovery",
-            ),
-            path(
-                "mfa/recovery_codes/generate/",
-                self.admin_view(self.mfa_generate_recovery_code_view),
-                name="mfa_recovery_generate",
-            ),
+            *get_backend().extra_urls(self)
         ]
         return my_urls + super().get_urls()
 
@@ -165,15 +155,3 @@ class MfaAdminSite(admin.AdminSite):
         )
         request.current_app = self.name
         return get_backend().totp_deactivate_view(request, default, **kwargs)
-
-    def mfa_download_recovery_view(self, request):
-        request.current_app = self.name
-        return get_backend().download_recovery_view(request, None)
-
-    def mfa_generate_recovery_code_view(self, request, **kwargs):
-        default = self.mfa_context(
-            request,
-            settings.TEMPLATES.get("generate") or self.mfa_generate_recovery_template,
-        )
-        request.current_app = self.name
-        return get_backend().generate_recovery_code_view(request, default, **kwargs)

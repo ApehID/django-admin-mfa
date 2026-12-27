@@ -6,6 +6,7 @@ from allauth.mfa.models import Authenticator
 from allauth.mfa.recovery_codes import views as recovery_views
 from allauth.mfa.stages import AuthenticateStage
 from allauth.mfa.totp import views as totp_views
+from django.urls import path
 from allauth.mfa.utils import is_mfa_enabled
 from django.http import HttpResponseRedirect
 from django.urls import reverse
@@ -47,6 +48,7 @@ class AllauthBackend(BaseBackend):
     authentication_template = "admin/mfa/backends/allauth/authentication.html"
     activate_form_template = "admin/mfa/backends/allauth/activate_form.html"
     recovery_code_template = "admin/mfa/backends/allauth/recovery_codes.html"
+    mfa_generate_recovery_template = "admin/mfa/recovery_code_gen.html"
 
     def is_enabled(self, user, opt=None):
         return is_mfa_enabled(user, opt)
@@ -77,12 +79,31 @@ class AllauthBackend(BaseBackend):
         )
 
     def generate_recovery_code_view(self, request, default=None, **kwargs):
+        default = default or {}
+        default.update({
+            "template_name": self.mfa_generate_recovery_template
+        })
         return self._set_view(
             recovery_views.GenerateRecoveryCodesView, request, default, **kwargs
         )
 
+    def extra_urls(self, site):
+        urls = [
+            path(
+                "mfa/recovery_codes/download/",
+                site.admin_view(self.download_recovery_view),
+                name="mfa_download_recovery",
+            ),
+            path(
+                "mfa/recovery_codes/generate/",
+                site.admin_view(self.generate_recovery_code_view),
+                name="mfa_recovery_generate",
+            )
+        ]
+        return urls
+
     def perform_login(self, request, user, redirect_url=None):
-        record_authentication(request, user, method="password")  # TODO: ref url
+        record_authentication(request, user, method="password")
         allauth_perform_login(request, user, redirect_url)
         redirect_url = redirect_url or reverse("admin:index")
         if self.is_enabled(user):

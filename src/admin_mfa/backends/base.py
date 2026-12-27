@@ -30,6 +30,9 @@ class BaseBackend(abc.ABC):
     def extra_context(self, request):
         return {}
 
+    def extra_urls(self, site):
+        return []
+
     @abc.abstractmethod
     def index_view(self, request, default=None, **kwargs): ...
 
@@ -43,13 +46,7 @@ class BaseBackend(abc.ABC):
     def totp_deactivate_view(self, request, default=None, **kwargs): ...
 
     @abc.abstractmethod
-    def download_recovery_view(self, request, default=None, **kwargs): ...
-
-    @abc.abstractmethod
     def recovery_codes_view(self, request, default=None, **kwargs): ...
-
-    @abc.abstractmethod
-    def generate_recovery_code_view(self, request, default=None, **kwargs): ...
 
     def is_configured(self, request):
         return True
