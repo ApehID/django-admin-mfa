@@ -6,14 +6,24 @@
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
-project = "django admin mfa"
-copyright = "2026, Raphael Apeh"
+from datetime import date
+
+
+project = "django-admin-mfa"
+copyright = f"{date.today().year}, Raphael Apeh"
 author = "Raphael Apeh"
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
 
-extensions = []
+# extensions = []
+extensions = ["myst_parser"]
+
+# Also support markdown
+source_suffix = {
+    ".md": "markdown",
+    ".rst": "restructuredtext",
+}
 
 templates_path = ["_templates"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
