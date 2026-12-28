@@ -59,22 +59,22 @@ class AllauthBackend(BaseBackend):
     mfa_generate_recovery_template = "admin_mfa/recovery_code_gen.html"
 
     def get_totp_authenticator(self, user):
-        return self.get_model().objects.filter(
-            user=user,
-            type=self.model.Type.TOTP
-        ).first()
+        return (
+            self.get_model()
+            .objects.filter(user=user, type=self.model.Type.TOTP)
+            .first()
+        )
 
     def get_recovery_authenticator(self, user):
-        return self.get_model().objects.filter(
-            user=user,
-            type=self.model.Type.RECOVERY_CODES
-        ).first()
+        return (
+            self.get_model()
+            .objects.filter(user=user, type=self.model.Type.RECOVERY_CODES)
+            .first()
+        )
 
     def extra_context(self, request):
         kwargs = super().extra_context(request)
-        kwargs.update(
-            {}
-        )
+        kwargs.update({})
         return kwargs
 
     def is_enabled(self, user, opt=None):
@@ -96,7 +96,7 @@ class AllauthBackend(BaseBackend):
         return {
             "secret": form.secret,
             "totp_url": totp_url,
-            "qr_code_data_url": qr_code
+            "qr_code_data_url": qr_code,
         }
 
     def totp_activate(self, user, request=None, data=None):
@@ -132,11 +132,12 @@ class AllauthBackend(BaseBackend):
     def regenerate_recovery_codes(self, user, request=None, data=None):
         assert request is not None
         if not self.is_enabled(user):
-            raise ValidationError(_("MFA must be enabled before generating recovery codes."))
+            raise ValidationError(
+                _("MFA must be enabled before generating recovery codes.")
+            )
         with transaction.atomic():
             auth = recovery_flows.generate_recovery_codes(request)
         return auth.warp().get_unused_codes()
-
 
     def index_view(self, request, default=None, **kwargs):
         return self._set_view(views.IndexView, request, default, **kwargs)
