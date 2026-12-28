@@ -147,9 +147,7 @@ class AdminMfaEnrollFactory(MfaContextMixin, View):
             user=request.user, type=Authenticator.Type.RECOVERY_CODES
         ).exists()
         if not has_codes:
-            return redirect(
-                reverse("admin_mfa:recovery_codes")
-            )
+            return redirect(reverse("admin_mfa:recovery_codes"))
         return redirect(reverse("admin_mfa:index"))
 
     def render_enroll(self, request, status=200, **kwargs):

@@ -373,6 +373,24 @@ wheels = [
 ]
 
 [[package]]
+name = "dj-rest-auth"
+version = "7.3.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "django" },
+    { name = "djangorestframework" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/3e/ae/f8d313b60d9bb37761beecb82976dc5afe7abad6367ff7d8e162c782dd59/dj_rest_auth-7.3.2.tar.gz", hash = "sha256:8891a6dce6bf9dd5192d3d0db12535715fe7e84bd29e663883f8628a38b3a898", size = 85429 }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ed/a5/54f0bf1780461a137e792eadb4f19b5cab2bae841d74e16063c38b947723/dj_rest_auth-7.3.2-py3-none-any.whl", hash = "sha256:712f7eb6d61297e83c61f05986c09ec67aae1982bce3a26c80bb195f6d7cabbc", size = 138271 },
+]
+
+[package.optional-dependencies]
+with-mfa = [
+    { name = "pyotp" },
+]
+
+[[package]]
 name = "djade"
 version = "1.10.0"
 source = { registry = "https://pypi.org/simple" }
@@ -409,7 +427,6 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "django" },
-    { name = "django-mfa2" },
 ]
 
 [package.dev-dependencies]
@@ -431,15 +448,15 @@ dev = [
 mfa = [
     { name = "django-mfa" },
 ]
-two-factor = [
-    { name = "django-two-factor-auth" },
+mfa2 = [
+    { name = "django-mfa2" },
+]
+rest-auth = [
+    { name = "dj-rest-auth", extra = ["with-mfa"] },
 ]
 
 [package.metadata]
-requires-dist = [
-    { name = "django", specifier = ">=5.0" },
-    { name = "django-mfa2", specifier = ">=3.2.0" },
-]
+requires-dist = [{ name = "django", specifier = ">=5.0" }]
 
 [package.metadata.requires-dev]
 allauth = [{ name = "django-allauth", extras = ["mfa"], specifier = ">=65.23.2" }]
@@ -455,7 +472,8 @@ dev = [
     { name = "wheel", specifier = ">=0.45.1" },
 ]
 mfa = [{ name = "django-mfa", specifier = ">=4.6.1" }]
-two-factor = [{ name = "django-two-factor-auth", specifier = ">=1.18.1" }]
+mfa2 = [{ name = "django-mfa2", specifier = ">=3.2.0" }]
+rest-auth = [{ name = "dj-rest-auth", extras = ["with-mfa"], specifier = ">=7.3.2" }]
 
 [[package]]
 name = "django-allauth"
@@ -474,18 +492,6 @@ wheels = [
 mfa = [
     { name = "fido2" },
     { name = "qrcode" },
-]
-
-[[package]]
-name = "django-formtools"
-version = "2.7"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "django" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/40/fe/48cf5d38070577b83288f2bfd16a85aa864213d27d7dc7e8ec0feaa0a8ce/django_formtools-2.7.tar.gz", hash = "sha256:52b30c08571108023937e4b5d96a5cc35282ff0a2e51630aeea00e27d723d3ac", size = 92473 }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/c0/98/ea43bece0395668c88f7a5c80b4c027dc61306911109b6a4446561fcb74d/django_formtools-2.7-py3-none-any.whl", hash = "sha256:06e4ab1f9c999f5b2ec6670cb2d51b77117599f4f17c5855f38de158b1c7f247", size = 159553 },
 ]
 
 [[package]]
@@ -518,43 +524,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/c4/7d/f6b7a23cc5b6387c9f5ce48386a1c8cfdc682bc49ed5899e81c912be3121/django_mfa2-3.2.0.tar.gz", hash = "sha256:d052e4e19164029438eef7da5555cf4489f8d7c3cafcd78dd4bc1c545b17a9c6", size = 175751 }
 
 [[package]]
-name = "django-otp"
-version = "1.8.1"
+name = "djangorestframework"
+version = "3.18.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "django" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d5/34/8ec9d133837f37021c4f6ec6b45e8256694031c3d544d31bbf4fed56b8c3/django_otp-1.8.1.tar.gz", hash = "sha256:284cd8cc79a05cbcf7fc38cef93414d824a9422c88381e15f227afa94382554c", size = 80768 }
+sdist = { url = "https://files.pythonhosted.org/packages/8d/b2/1cee76b188301f7d03169ca77fab2b3d3ec5d01b3469189f944af2d7f11a/djangorestframework-3.18.3.tar.gz", hash = "sha256:446a9b352e7eff630421ab3f2328bd2401b109a9470afa4a31189994911ed030", size = 923563 }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/7f/0a/6c1a178cff0972c8efd762887cc0f854585648b3e17a94eca5610ab36a25/django_otp-1.8.1-py3-none-any.whl", hash = "sha256:983f1417df45bca6d3003ded6ecfe9b5d87b34dd09d1393aa4ce79acb476b03b", size = 73939 },
-]
-
-[[package]]
-name = "django-phonenumber-field"
-version = "8.5.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "django" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/0f/82/479b070133cd493cad0f59bc04d6dd3e2e88b2c1f48cd6f54fd897225199/django_phonenumber_field-8.5.0.tar.gz", hash = "sha256:19c606fda7bb25630c4913f7ac83c1824186ea17e2e4c6dc9aa9373e8f5843c5", size = 46311 }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/77/14/4e33f4055afbf517ac3223371334f6f3226beecc92b781131a6eb6eeda1c/django_phonenumber_field-8.5.0-py3-none-any.whl", hash = "sha256:a6dd71250f7fd0724aad995df01bdb4ac457a65622f120d0d623792fe8283798", size = 69514 },
-]
-
-[[package]]
-name = "django-two-factor-auth"
-version = "1.18.1"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "django" },
-    { name = "django-formtools" },
-    { name = "django-otp" },
-    { name = "django-phonenumber-field" },
-    { name = "qrcode" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/72/ba/68d8f5bf2b54869a6d32f234cc6651408bf7b11c393117e8750a6b820764/django_two_factor_auth-1.18.1.tar.gz", hash = "sha256:9d624db63123141cd95a6afe3d626105c3c29a7c8e25a3d93411dd1fac0be464", size = 176500 }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/f8/85/042d8e380f57396d3221a2f23257444ec1020881b2d1210a4d7915f26586/django_two_factor_auth-1.18.1-py3-none-any.whl", hash = "sha256:ccc9cee10be880037914e572389be6dcae93947709a8a9ff01fb23f7dee254f2", size = 316610 },
+    { url = "https://files.pythonhosted.org/packages/c4/dd/de5f4543765bec94e036a5e9593a42f8fa7efec8de78eb56b9ca834385f3/djangorestframework-3.18.3-py3-none-any.whl", hash = "sha256:8544bb674846731b1e3c9b309236ee1dc412905a0aa725be2ec193ca950a7d12", size = 903986 },
 ]
 
 [[package]]

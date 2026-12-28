@@ -5,7 +5,6 @@ from admin_mfa.backends.base import BaseBackend
 
 
 class MfaBackend(BaseBackend):
-
     index_template = "admin_mfa/mfa/manage.html"
     recovery_code_template = "admin_mfa/mfa/recovery_codes.html"
 

@@ -41,6 +41,9 @@ mfa = [
 mfa2 = [
     "django-mfa2>=3.2.0",
 ]
+rest-auth = [
+    "dj-rest-auth[with-mfa]>=7.3.2",
+]
 
 [build-system]
 requires = ["setuptools>=78.1.0"]
