@@ -21,6 +21,22 @@ class BaseBackend(abc.ABC):
     def is_enabled(self, user, opt=None):
         return False
 
+    @abc.abstractmethod
+    def totp_activate(self, user, request=None, data=None):
+        raise NotImplementedError
+
+    @abc.abstractmethod
+    def totp_deactivate(self, user, request=None, data=None):
+        raise NotImplementedError
+
+    @abc.abstractmethod
+    def get_recovery_codes(self, user, request=None, data=None):
+        raise NotImplementedError
+
+    @abc.abstractmethod
+    def regenerate_recovery_codes(self, user, request=None, data=None):
+        raise NotImplementedError
+
     def get_model(self) -> type[Model]:
         assert (
             self.model is not None

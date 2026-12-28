@@ -3,6 +3,7 @@ from allauth.account.internal.flows.login import record_authentication
 from allauth.account.utils import perform_login as allauth_perform_login
 from allauth.mfa.base import views
 from allauth.mfa.models import Authenticator
+from allauth.mfa.totp.internal import flows
 from allauth.mfa.recovery_codes import views as recovery_views
 from allauth.mfa.stages import AuthenticateStage
 from allauth.mfa.totp import views as totp_views
@@ -51,6 +52,20 @@ class AllauthBackend(BaseBackend):
 
     def is_enabled(self, user, opt=None):
         return is_mfa_enabled(user, opt)
+
+    def totp_activate(self, user, request=None, data=None):
+        totp_auth, rc_auth = flows.activate_totp(request, data)
+        return totp_auth, rc_auth
+
+    def totp_deactivate(self, user, request=None, data=None):
+        assert request is not None
+        flows.deactivate_totp(request, self.model)
+
+    def get_recovery_codes(self, user, request=None, data=None):
+        raise NotImplementedError
+
+    def regenerate_recovery_codes(self, user, request=None, data=None):
+        raise NotImplementedError
 
     def index_view(self, request, default=None, **kwargs):
         return self._set_view(views.IndexView, request, default, **kwargs)
