@@ -41,7 +41,7 @@ Adding ``django_admin_mfa`` to an existing project is very easy.
         # e.g django-allauth
         "BACKEND": "admin_mfa.backends.allauth.AllauthBackend",
         #  or django-mfa
-        # "admin_mfa.backends.mfa.Mfa2Backend"
+        # "admin_mfa.backends.mfa.MfaBackend"
         }
 
     .. note::
