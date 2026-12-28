@@ -1,10 +1,13 @@
 # Django Admin MFA
+
 ![Static Badge](https://img.shields.io/badge/in-development-red)
 [![GitHub repo](https://img.shields.io/badge/github-repo-blue?logo=github)](https://github.com/RaphaelApeh/django-admin-mfa)
 ![pre-commit.ci status](https://results.pre-commit.ci/badge/github/RaphaelApeh/django-admin-mfa/main.svg)
+![Read the Docs](https://img.shields.io/readthedocs/django-admin-mfa)
+![GitHub License](https://img.shields.io/github/license/RaphaelApeh/django-admin-mfa)
+![GitHub Repo stars](https://img.shields.io/github/stars/RaphaelApeh/django-admin-mfa)
 
-
-> [!NOTE]
+> [!WARNING]
 > This project is currently in development.
 
 Add multi-factor authentication to the admin site.
@@ -23,5 +26,3 @@ Read the [contribution guide](CONTRIBUTING.md).
 ## License
 
 This project is license under the ISC license.
-
-Please star 🌟 the repo.
