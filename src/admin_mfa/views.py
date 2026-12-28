@@ -63,8 +63,8 @@ class AdminMfaLoginView(LoginView):
 
 
 class AdminMfaIndexView(BaseAdminMfaMixin, TemplateView):
-    """ Admin MFA index view """
-    
+    """Admin MFA index view"""
+
     template_name = settings.TEMPLATES.get("index") or "admin_mfa/index.html"
 
 
@@ -81,17 +81,16 @@ class AdminMfaActivateView(BaseAdminMfaMixin, FormView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         if self.request.method == "GET":
-            context.update(
-                self.get_backend().build_totp_activation(self.request)
-            )
+            context.update(self.get_backend().build_totp_activation(self.request))
         return context
 
     def form_valid(self, form):
         backend = self.get_backend()
         request = self.request
         try:
-            recovery_codes = backend.totp_activate(request.user,
-                                  request, form.cleaned_data)
+            recovery_codes = backend.totp_activate(
+                request.user, request, form.cleaned_data
+            )
         except Exception as e:
             form.add_error(None, str(e))
             return self.form_invalid(form)
@@ -101,7 +100,6 @@ class AdminMfaActivateView(BaseAdminMfaMixin, FormView):
 
 
 class AdminMfaDeactivateView(BaseAdminMfaMixin, FormView):
-    
     success_url = reverse("admin_mfa:index")
     template_name = settings.TEMPLATES.get("deactivate") or "admin_mfa/deactivate.html"
     form_class = TOTPDeactivateForm
@@ -115,8 +113,7 @@ class AdminMfaDeactivateView(BaseAdminMfaMixin, FormView):
     def form_valid(self, form):
         backend, request = self.get_backend(), self.request
         try:
-            backend.totp_deactivate(request.user,
-                                  request, form.cleaned_data)
+            backend.totp_deactivate(request.user, request, form.cleaned_data)
         except Exception as e:
             form.add_error(None, str(e))
             return self.form_invalid(form)
@@ -149,7 +146,8 @@ class AdminMfaRecoveryCodesView(BaseAdminMfaMixin, FormView):
 
     def form_valid(self, form):
         backend, request = self.get_backend(), self.request
-        codes = backend.get_recovery_codes(request.user, data=form.cleaned_data, request=request)
+        codes = backend.get_recovery_codes(
+            request.user, data=form.cleaned_data, request=request
+        )
         request.session["admin_mfa_recovery_codes"] = codes
         return redirect("admin_mfa:recovery_codes")
-
