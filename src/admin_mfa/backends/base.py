@@ -6,10 +6,6 @@ from django.db.models import Model
 class BaseBackend(abc.ABC):
     model = None
     name = None
-    index_template = None
-    authentication_template = None
-    activate_form_template = None
-    recovery_code_template = None
 
     def __init__(self, request=None):
         self.request = request
@@ -51,21 +47,6 @@ class BaseBackend(abc.ABC):
 
     def extra_urls(self, site):
         return []
-
-    @abc.abstractmethod
-    def index_view(self, request, default=None, **kwargs): ...
-
-    @abc.abstractmethod
-    def authenticate_view(self, request, default=None, **kwargs): ...
-
-    @abc.abstractmethod
-    def totp_activate_view(self, request, default=None, **kwargs): ...
-
-    @abc.abstractmethod
-    def totp_deactivate_view(self, request, default=None, **kwargs): ...
-
-    @abc.abstractmethod
-    def recovery_codes_view(self, request, default=None, **kwargs): ...
 
     def is_configured(self, request):
         return True

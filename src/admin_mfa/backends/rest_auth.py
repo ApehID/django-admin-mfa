@@ -1,15 +1,20 @@
 import io
 import base64
 
-from .base import BaseBackend
 from dj_rest_auth.mfa.totp import TOTP
 from dj_rest_auth.mfa.recovery_codes import RecoveryCodes
 from dj_rest_auth.mfa.utils import is_mfa_enabled
 from dj_rest_auth.mfa.totp import build_totp_uri, generate_totp_secret
 from dj_rest_auth.mfa.utils import create_totp_activation_token
+from dj_rest_auth.mfa.models import Authenticator
+
+from .base import BaseBackend
 
 
 class RestAuthBackend(BaseBackend):
+    name = "rest_auth"
+    model = Authenticator
+
     def is_enabled(self, user, opt=None):
         if user.is_anonymous:
             return True

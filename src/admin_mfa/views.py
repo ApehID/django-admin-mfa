@@ -3,8 +3,9 @@ from django.contrib.auth.mixins import AccessMixin
 from django.contrib.auth.views import LoginView
 from django.shortcuts import redirect
 from django.urls import reverse
-from django.views.generic import TemplateView, FormView
+from django.views.generic import TemplateView, FormView, View
 from django.utils.translation import gettext_lazy as _
+from django.core.exceptions import ValidationError
 
 from .forms import TOTPActivationForm, TOTPDeactivateForm
 from .backends import get_backend
@@ -26,6 +27,9 @@ class BaseAdminMfaMixin(AccessMixin):
                 **self.site.each_context(request),
                 **extra_context,
                 **self.get_context_data(),
+                "MFA_SUPPORTED_TYPES": settings.METHODS,
+                "is_mfa_enabled": self.get_backend().is_enabled(request.user),
+                "mfa_backend": self.get_backend(),
             },
             "template_name": self.template_name,
             **kwargs,
@@ -44,10 +48,7 @@ class BaseAdminMfaMixin(AccessMixin):
         assert self.site is not None
         if not self.site.has_permission(request):
             return self.handle_no_permission()
-        if not self.view_name:
-            return super().dispatch(request, *args, **kwargs)
-        view = getattr(self.backend, self.view_name)
-        return view(request, self.mfa_context(request), **kwargs)
+        return super().dispatch(request, *args, **kwargs)
 
 
 class AdminMfaLoginView(LoginView):
@@ -91,7 +92,7 @@ class AdminMfaActivateView(BaseAdminMfaMixin, FormView):
             recovery_codes = backend.totp_activate(
                 request.user, request, form.cleaned_data
             )
-        except Exception as e:
+        except ValidationError as e:
             form.add_error(None, str(e))
             return self.form_invalid(form)
         request.session["admin_mfa_recovery_codes"] = recovery_codes
@@ -114,7 +115,7 @@ class AdminMfaDeactivateView(BaseAdminMfaMixin, FormView):
         backend, request = self.get_backend(), self.request
         try:
             backend.totp_deactivate(request.user, request, form.cleaned_data)
-        except Exception as e:
+        except ValidationError as e:
             form.add_error(None, str(e))
             return self.form_invalid(form)
         messages.success(request, _("MFA has been deactivated."))
@@ -132,17 +133,30 @@ class AdminMfaAuthenticateView(BaseAdminMfaMixin, TemplateView):
         )
 
 
-class AdminMfaRecoveryCodesView(BaseAdminMfaMixin, FormView):
+class AdminMfaRecoveryCodesView(BaseAdminMfaMixin, TemplateView):
     template_name = (
         settings.TEMPLATES.get("recovery_codes") or "admin_mfa/recovery_codes.html"
     )
-    form_class = None
 
     def dispatch(self, request, *args, **kwargs):
         if not self.get_backend().is_enabled(request.user):
             messages.warning(request, _("MFA is not enabled."))
             return redirect("admin_mfa:index")
         return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        kwargs["unused_codes"] = self.request.session.pop(
+            "admin_mfa_recovery_codes", []
+        )
+        return super().get_context_data(**kwargs)
+
+
+class AdminMfaRecoveryCodesGenView(BaseAdminMfaMixin, FormView):
+    template_name = (
+        settings.TEMPLATES.get("recovery_code_gen")
+        or "admin_mfa/recovery_code_gen.html"
+    )
+    form_class = None
 
     def form_valid(self, form):
         backend, request = self.get_backend(), self.request
@@ -151,3 +165,7 @@ class AdminMfaRecoveryCodesView(BaseAdminMfaMixin, FormView):
         )
         request.session["admin_mfa_recovery_codes"] = codes
         return redirect("admin_mfa:recovery_codes")
+
+
+class AdminMfaDownloadRecoveryView(BaseAdminMfaMixin, View):
+    pass
