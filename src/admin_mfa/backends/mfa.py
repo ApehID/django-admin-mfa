@@ -11,7 +11,6 @@ from admin_mfa.backends.base import BaseBackend
 
 
 class MfaBackend(BaseBackend):
-    
     """Django MFA Backend"""
 
     name = "mfa"
@@ -31,8 +30,7 @@ class MfaBackend(BaseBackend):
 
     def totp_deactivate(self, user, request=None, data=None):
         authenticators = self.get_authenticators(user).filter(
-            user=user,
-            type__in=[self.model.Type.TOTP, self.model.Type.RECOVERY_CODES]
+            user=user, type__in=[self.model.Type.TOTP, self.model.Type.RECOVERY_CODES]
         )
         [flows.remove_factor(auth) for auth in authenticators]
 

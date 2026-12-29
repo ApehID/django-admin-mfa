@@ -14,7 +14,6 @@ from .base import BaseBackend
 
 
 class RestAuthBackend(BaseBackend):
-    
     """
     Django Rest Auth Backend
     """
@@ -26,7 +25,6 @@ class RestAuthBackend(BaseBackend):
         if user.is_anonymous:
             return True
         return is_mfa_enabled(user)
-
 
     def get_recovery_authenticators(self, user):
         return RecoveryCodes.get_unused_codes(user)
