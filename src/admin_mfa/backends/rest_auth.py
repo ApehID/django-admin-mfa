@@ -14,6 +14,7 @@ from .base import BaseBackend
 
 
 class RestAuthBackend(BaseBackend):
+    
     """
     Django Rest Auth Backend
     """
@@ -26,17 +27,6 @@ class RestAuthBackend(BaseBackend):
             return True
         return is_mfa_enabled(user)
 
-    def extra_context(self, request):
-        auth = self.get_model()
-        context = super().extra_context(request)
-        context.update(
-            {
-                "recovery_codes_enabled": auth.objects.filter(
-                    type=self.model.Type.RECOVERY_CODES
-                ).exists()
-            }
-        )
-        return context
 
     def get_recovery_authenticators(self, user):
         return RecoveryCodes.get_unused_codes(user)

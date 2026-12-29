@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="logo.png" width="250" alt="django-admin-mfa">
+  <img src="logo.png" width="400" alt="django-admin-mfa">
 </p>
 
 ![Static Badge](https://img.shields.io/badge/in-development-red)

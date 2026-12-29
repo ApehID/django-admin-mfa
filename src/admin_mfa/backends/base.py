@@ -56,6 +56,9 @@ class BaseBackend(abc.ABC):
             "authenticators": self.get_authenticators(user),
             "recovery_codes": self.get_recovery_authenticators(user),
             "unused_codes": self.get_recovery_codes(user),
+            "recovery_codes_enabled": self.get_model().objects.filter(
+                    type=self.model.Type.RECOVERY_CODES
+                ).exists()
         }
 
     def extra_urls(self, site):
