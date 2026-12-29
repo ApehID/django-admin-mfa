@@ -1,27 +1,13 @@
 import os
-import subprocess
 import sys
+
+from django.core.management import execute_from_command_line
 
 
 def main():
-    args = sys.argv
+    argv = sys.argv[:]
     os.environ["DJANGO_SETTINGS_MODULE"] = "tests.project.settings"
-    if len(args) <= 1:
-        return
-    cmd = args[1]
-    try:
-        subprocess.run(
-            [
-                "django-admin",
-                cmd,
-                "--settings",
-                "tests.project.settings",
-                "--pythonpath",
-                ".",
-            ]
-        )
-    except Exception:
-        pass
+    execute_from_command_line(argv)
 
 
 if __name__ == "__main__":

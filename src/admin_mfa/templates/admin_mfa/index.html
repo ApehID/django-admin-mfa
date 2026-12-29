@@ -26,7 +26,7 @@
   <div class="module">
     <h2>{% translate "Authenticator App" %}</h2>
     <div class="mfa-row">
-      {% if authenticators.totp %}
+      {% if is_mfa_enabled %}
         <p class="mfa-status is-on">{% translate "Authentication using an authenticator app is active." %}</p>
         <div class="mfa-actions">
           <a class="button mfa-danger" href="{% url 'admin_mfa:deactivate' %}">{% translate "Deactivate" %}</a>
@@ -40,6 +40,8 @@
     </div>
   </div>
   {% endif %}
+
+{# TODO: implement webauthn later. #}
 {% comment %}
   {% if "webauthn" in MFA_SUPPORTED_TYPES %}
   <div class="module">
@@ -64,11 +66,11 @@
 {% endcomment %}
 
   {% if "recovery_codes" in MFA_SUPPORTED_TYPES %}
-  {% with total_count=authenticators.recovery_codes.generate_codes|length unused_count=authenticators.recovery_codes.get_unused_codes|length %}
+  {% with total_count=recovery_codes|length unused_count=unused_codes|length %}
   <div class="module">
     <h2>{% translate "Recovery Codes" %}</h2>
     <div class="mfa-row">
-      {% if authenticators.recovery_codes %}
+      {% if recovery_codes %}
         <p class="mfa-status{% if unused_count > 0 %} is-on{% endif %}">
           {% blocktranslate count unused_count=unused_count %}There is {{ unused_count }} out of {{ total_count }} recovery codes available.{% plural %}There are {{ unused_count }} out of {{ total_count }} recovery codes available.{% endblocktranslate %}
         </p>
@@ -78,11 +80,11 @@
 
       {% if is_mfa_enabled %}
       <div class="mfa-actions">
-        {% if authenticators.recovery_codes and unused_count > 0 and not MFA_RECOVERY_CODES_SHOW_ONCE %}
-          <a class="button mfa-primary" href="{% url 'admin:index' %}">{% translate "View" %}</a>
-          <a class="button" href="{% url 'admin_mfa:download_recovery' %}">{% translate "Download" %}</a>
+        {% if recovery_codes_enabled and unused_count > 0 %}
+          <a class="button mfa-primary" href="{% url 'admin_mfa:recovery_codes' %}">{% translate "View" %}</a>
+          <a class="button" href="{% url 'admin_mfa:recovery_codes_download' %}">{% translate "Download" %}</a>
         {% endif %}
-        <a class="button" href="{% url 'admin_mfa:recovery_generate' %}">{% translate "Generate" %}</a>
+        <a class="button" href="{% url 'admin_mfa:recovery_codes_generate' %}">{% translate "Generate" %}</a>
       </div>
       {% endif %}
     </div>

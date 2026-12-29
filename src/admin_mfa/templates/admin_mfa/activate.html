@@ -38,7 +38,7 @@
 
     <div class="mfa-field">
     <label for="authenticator_secret">{% translate "Authenticator secret" %}</label>
-    <input class="mfa-secret" id="authenticator_secret" type="text" value="{{ secret }}" readonly>
+    <input class="mfa-secret" name="secret" id="authenticator_secret" type="text" value="{{ secret }}" readonly>
     <p class="help">{% translate "You can store this secret and use it to reinstall your authenticator app at a later time." %}</p>
     </div>
 

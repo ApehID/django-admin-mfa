@@ -12,6 +12,11 @@ INSTALLED_APPS = [
     "allauth",
     "allauth.account",
     "allauth.mfa",
+    # Django rest auth
+    "rest_framework",
+    "rest_framework.authtoken",
+    "dj_rest_auth",
+    "dj_rest_auth.mfa",
 ]
 
 ALLOWED_HOSTS = ["localhost"]
@@ -77,4 +82,7 @@ AUTHENTICATION_BACKENDS = (
     "allauth.account.auth_backends.AuthenticationBackend",
 )
 
-ADMIN_MFA = {"BACKEND": "admin_mfa.backends.allauth.AllauthBackend", "REQUIRED": False}
+ADMIN_MFA = {
+    "BACKEND": "admin_mfa.backends.rest_auth.RestAuthBackend",
+    "REQUIRED": False,
+}

@@ -39,10 +39,23 @@ class BaseBackend(abc.ABC):
         ), f"model attribute is required to use {type(self).__qualname__:!r}.get_model()"
         return self.model
 
+    def get_authenticators(self, user):
+        """User authenticator queryset"""
+        return self.get_model().objects.filter(user=user).order_by("created_at")
+
+    def get_recovery_authenticators(self, user):
+        """Get all users recovery codes"""
+        return []
+
     def extra_context(self, request):
+        assert request.user.is_authenticated
+        user = request.user
         return {
             "mfa_backend": self,
             "is_configured": self.is_configured(request),
+            "authenticators": self.get_authenticators(user),
+            "recovery_codes": self.get_recovery_authenticators(user),
+            "unused_codes": self.get_recovery_codes(user),
         }
 
     def extra_urls(self, site):

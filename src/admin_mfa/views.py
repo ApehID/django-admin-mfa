@@ -2,12 +2,18 @@ from django.contrib import messages, admin
 from django.contrib.auth.mixins import AccessMixin
 from django.contrib.auth.views import LoginView
 from django.shortcuts import redirect
-from django.urls import reverse, reverse_lazy
+from django.urls import reverse_lazy
 from django.views.generic import TemplateView, FormView, View
 from django.utils.translation import gettext_lazy as _
+from django.http import HttpResponse, Http404
 from django.core.exceptions import ValidationError
 
-from .forms import TOTPActivationForm, TOTPDeactivateForm
+from .forms import (
+    TOTPActivationForm,
+    TOTPDeactivateForm,
+    RecoveryCodesForm,
+    MfaAuthenticateForm,
+)
 from .backends import get_backend
 from .conf import settings
 
@@ -37,7 +43,6 @@ class BaseAdminMfaMixin(AccessMixin):
         context = super().get_context_data(**kwargs)
         context.update(self.mfa_context(self.request))
         return context
-    
 
     def get_backend(self):
         return self._backend
@@ -93,12 +98,12 @@ class AdminMfaActivateView(BaseAdminMfaMixin, FormView):
     def form_valid(self, form):
         backend = self.get_backend()
         request = self.request
+        data = request.POST.dict()
+        data.update(form.cleaned_data)
         try:
-            recovery_codes = backend.totp_activate(
-                request.user, request, form.cleaned_data
-            )
+            recovery_codes = backend.totp_activate(request.user, request, data)
         except ValidationError as e:
-            form.add_error(None, str(e))
+            form.add_error(None, str(e.messages[0]))
             return self.form_invalid(form)
         request.session["admin_mfa_recovery_codes"] = recovery_codes
         messages.success(request, _("MFA has been successfully activated."))
@@ -127,15 +132,14 @@ class AdminMfaDeactivateView(BaseAdminMfaMixin, FormView):
         return redirect(self.success_url)
 
 
-class AdminMfaAuthenticateView(BaseAdminMfaMixin, TemplateView):
+class AdminMfaAuthenticateView(BaseAdminMfaMixin, FormView):
     template_name = (
         settings.TEMPLATES.get("authenticate") or "admin_mfa/authenticate.html"
     )
+    form_class = MfaAuthenticateForm
 
     def dispatch(self, request, *args, **kwargs):
-        return self.backend.authenticate_view(
-            request, self.get_context_data(), **kwargs
-        )
+        return super().dispatch(request, *args, **kwargs)
 
 
 class AdminMfaRecoveryCodesView(BaseAdminMfaMixin, TemplateView):
@@ -150,9 +154,10 @@ class AdminMfaRecoveryCodesView(BaseAdminMfaMixin, TemplateView):
         return super().dispatch(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
+        request = self.request
         kwargs["unused_codes"] = self.request.session.pop(
             "admin_mfa_recovery_codes", []
-        )
+        ) or self.get_backend().get_recovery_codes(request.user, request)
         return super().get_context_data(**kwargs)
 
 
@@ -161,16 +166,30 @@ class AdminMfaRecoveryCodesGenView(BaseAdminMfaMixin, FormView):
         settings.TEMPLATES.get("recovery_code_gen")
         or "admin_mfa/recovery_code_gen.html"
     )
-    form_class = None
+    form_class = RecoveryCodesForm
 
     def form_valid(self, form):
         backend, request = self.get_backend(), self.request
-        codes = backend.get_recovery_codes(
-            request.user, data=form.cleaned_data, request=request
-        )
+        try:
+            codes = backend.regenerate_recovery_codes(
+                request.user, data=form.cleaned_data, request=request
+            )
+        except ValidationError as err:
+            form.add_error("code", err.messages[0])
+            return self.form_invalid(form)
         request.session["admin_mfa_recovery_codes"] = codes
         return redirect("admin_mfa:recovery_codes")
 
 
 class AdminMfaDownloadRecoveryView(BaseAdminMfaMixin, View):
-    pass
+    """Download Admin user recovery codes"""
+
+    def get(self, request):
+        backend = self.get_backend()
+        if not backend.is_enabled(request.user):
+            raise Http404
+        codes = backend.get_recovery_codes(request.user, request)
+        content = "\n".join(codes)
+        response = HttpResponse(content)
+        response["Content-Disposition"] = 'attachment; filename="recovery-codes.txt"'
+        return response

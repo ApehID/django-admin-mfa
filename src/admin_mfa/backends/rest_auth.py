@@ -7,11 +7,17 @@ from dj_rest_auth.mfa.utils import is_mfa_enabled
 from dj_rest_auth.mfa.totp import build_totp_uri, generate_totp_secret
 from dj_rest_auth.mfa.utils import create_totp_activation_token
 from dj_rest_auth.mfa.models import Authenticator
+from django.core.exceptions import ValidationError
+from django.utils.translation import gettext_lazy as _
 
 from .base import BaseBackend
 
 
 class RestAuthBackend(BaseBackend):
+    """
+    Django Rest Auth Backend
+    """
+
     name = "rest_auth"
     model = Authenticator
 
@@ -19,6 +25,21 @@ class RestAuthBackend(BaseBackend):
         if user.is_anonymous:
             return True
         return is_mfa_enabled(user)
+
+    def extra_context(self, request):
+        auth = self.get_model()
+        context = super().extra_context(request)
+        context.update(
+            {
+                "recovery_codes_enabled": auth.objects.filter(
+                    type=self.model.Type.RECOVERY_CODES
+                ).exists()
+            }
+        )
+        return context
+
+    def get_recovery_authenticators(self, user):
+        return RecoveryCodes.get_unused_codes(user)
 
     def build_totp_activation(self, request):
         secret = generate_totp_secret()
@@ -28,7 +49,7 @@ class RestAuthBackend(BaseBackend):
         return {
             "secret": secret,
             "totp_url": totp_url,
-            "qr_code_data_uri": qr_data_uri,
+            "qr_code_data_url": qr_data_uri,
             "activation_token": activation_token,
         }
 
@@ -52,6 +73,10 @@ class RestAuthBackend(BaseBackend):
         RecoveryCodes.deactivate(user)
 
     def regenerate_recovery_codes(self, user, request=None, data=None):
+        assert data is not None
+        code = data["code"]
+        if not TOTP.validate_code(user, code):
+            raise ValidationError(_("Invalid TOTP code."))
         return RecoveryCodes.activate(user)
 
     def get_recovery_codes(self, user, request=None, data=None):

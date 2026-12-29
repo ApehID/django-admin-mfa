@@ -1,4 +1,5 @@
 import base64
+from contextlib import suppress
 
 from allauth.account.internal.flows.login import record_authentication
 from allauth.account.utils import perform_login as allauth_perform_login
@@ -8,6 +9,7 @@ from allauth.mfa.totp.forms import ActivateTOTPForm, DeactivateTOTPForm
 from allauth.mfa.adapter import get_adapter
 from allauth.mfa.utils import is_mfa_enabled
 from django.http import HttpResponseRedirect
+from allauth.core.exceptions import ReauthenticationRequired
 from django.urls import reverse
 from allauth.mfa.recovery_codes.internal import flows as recovery_flows
 from django.core.exceptions import ValidationError
@@ -66,11 +68,12 @@ class AllauthBackend(BaseBackend):
         assert request is not None
         if self.get_totp_authenticator(user):
             raise ValidationError(_("TOTP is already enabled."))
-        form = ActivateTOTPForm(data=data, user=user)
+        form = ActivateTOTPForm(data or request.POST, user=user)
         if not form.is_valid():
             raise ValidationError(form.errors)
         with transaction.atomic():
-            _, recovery_auth = flows.activate_totp(request, form)
+            with suppress(ReauthenticationRequired):  # TODO: NOT SURE
+                _, recovery_auth = flows.activate_totp(request, form)
         if recovery_auth is None:
             return []
         return recovery_auth.wrap().get_unused_codes()

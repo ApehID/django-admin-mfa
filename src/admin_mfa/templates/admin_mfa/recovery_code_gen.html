@@ -33,12 +33,12 @@
             {% blocktranslate %}Are you sure?{% endblocktranslate %}
         </p>
 
-        <form method="post" action="{% url 'admin_mfa:recovery_generate' %}">
+        <form method="post" action="{% url 'admin_mfa:recovery_codes_generate' %}">
             {% csrf_token %}
             {{ form.as_p }}
             <div class="recovery-actions">
                 <button type="submit" class="button{% if unused_code_count %} danger{% else %} default{% endif %}">{% translate "Generate" %}</button>
-                <a href="{% url 'adminmfa:recovery_codes' %}">{% translate "Cancel" %}</a>
+                <a href="{% url 'admin_mfa:recovery_codes' %}">{% translate "Cancel" %}</a>
             </div>
         </form>
     </div>

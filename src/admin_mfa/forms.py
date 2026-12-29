@@ -3,8 +3,6 @@ from django.utils.translation import gettext_lazy as _
 
 
 class TOTPActivationForm(forms.Form):
-    secret = forms.CharField(widget=forms.HiddenInput)
-    activation_token = forms.CharField(widget=forms.HiddenInput)
     code = forms.CharField(
         label=_("Verification Code"),
         max_length=6,
@@ -26,5 +24,22 @@ class TOTPDeactivateForm(forms.Form):
 class MfaAuthenticateForm(forms.Form):
     code = forms.CharField(
         label=_("Authetication Code"),
-        widget=forms.TextInput(attrs={"autocomplete": "one-time-code"}),
+        widget=forms.TextInput(
+            attrs={"autocomplete": "one-time-code", "placeholder": "Code"}
+        ),
+    )
+
+
+class RecoveryCodesForm(forms.Form):
+    code = forms.CharField(
+        label=_("Verification Code"),
+        max_length=6,
+        min_length=6,
+        widget=forms.TextInput(
+            attrs={
+                "autocomplete": "one-time-code",
+                "inputmode": "numeric",
+                "placeholder": "000000",
+            }
+        ),
     )
