@@ -20,7 +20,7 @@
 {% block breadcrumbs %}
 <div class="breadcrumbs">
   <a href="{% url 'admin:index' %}">{% translate "Home" %}</a>
-  &rsaquo; <a href="{% url 'mfa_index' %}">{% translate "Two-Factor Authentication" %}</a>
+  &rsaquo; <a href="{% url 'admin_mfa:index' %}">{% translate "Two-Factor Authentication" %}</a>
   &rsaquo; {% translate "Activate Authenticator App" %}
 </div>
 {% endblock %}
@@ -34,7 +34,7 @@
 <form method="post" action="{% url 'admin_mfa:activate' %}" novalidate>
 {% csrf_token %}
 <div class="module">
-    <img class="mfa-qr" src="{{ totp_svg_data_uri }}" alt="{{ secret }}">
+    <img class="mfa-qr" src="{{ qr_code_data_url }}" alt="{{ secret }}">
 
     <div class="mfa-field">
     <label for="authenticator_secret">{% translate "Authenticator secret" %}</label>

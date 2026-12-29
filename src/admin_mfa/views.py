@@ -1,8 +1,8 @@
-from django.contrib import messages
+from django.contrib import messages, admin
 from django.contrib.auth.mixins import AccessMixin
 from django.contrib.auth.views import LoginView
 from django.shortcuts import redirect
-from django.urls import reverse
+from django.urls import reverse, reverse_lazy
 from django.views.generic import TemplateView, FormView, View
 from django.utils.translation import gettext_lazy as _
 from django.core.exceptions import ValidationError
@@ -23,18 +23,21 @@ class BaseAdminMfaMixin(AccessMixin):
     def mfa_context(self, request, **kwargs):
         extra_context = self.backend.extra_context(request)
         context = {
-            "extra_context": {
-                **self.site.each_context(request),
-                **extra_context,
-                **self.get_context_data(),
-                "MFA_SUPPORTED_TYPES": settings.METHODS,
-                "is_mfa_enabled": self.get_backend().is_enabled(request.user),
-                "mfa_backend": self.get_backend(),
-            },
-            "template_name": self.template_name,
+            **self.site.each_context(request),
+            **extra_context,
+            # **self.get_context_data(),
+            "MFA_SUPPORTED_TYPES": settings.METHODS,
+            "is_mfa_enabled": self.get_backend().is_enabled(request.user),
+            "mfa_backend": self.get_backend(),
             **kwargs,
         }
         return context
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(self.mfa_context(self.request))
+        return context
+    
 
     def get_backend(self):
         return self._backend
@@ -45,6 +48,8 @@ class BaseAdminMfaMixin(AccessMixin):
         self._backend = get_backend()
 
     def dispatch(self, request, *args, **kwargs):
+        if self.site is None:
+            self.site = settings.ADMIN_SITE or admin.site
         assert self.site is not None
         if not self.site.has_permission(request):
             return self.handle_no_permission()
@@ -76,7 +81,7 @@ class AdminMfaActivateView(BaseAdminMfaMixin, FormView):
     def dispatch(self, request, *args, **kwargs):
         if self.get_backend().is_enabled(request.user):
             messages.warning(request, _("MFA is already enabled."))
-            return redirect("admin:mfa:index")
+            return redirect("admin_mfa:index")
         return super().dispatch(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
@@ -101,7 +106,7 @@ class AdminMfaActivateView(BaseAdminMfaMixin, FormView):
 
 
 class AdminMfaDeactivateView(BaseAdminMfaMixin, FormView):
-    success_url = reverse("admin_mfa:index")
+    success_url = reverse_lazy("admin_mfa:index")
     template_name = settings.TEMPLATES.get("deactivate") or "admin_mfa/deactivate.html"
     form_class = TOTPDeactivateForm
 

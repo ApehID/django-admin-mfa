@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import path, include
 
 from .views import (
     AdminMfaActivateView,
@@ -17,4 +17,4 @@ admin_mfa_urls = (
 )
 
 
-urlpatterns = [path("", (admin_mfa_urls, "admin_mfa"))]
+urlpatterns = [path("", include((admin_mfa_urls, "admin_mfa")))]
