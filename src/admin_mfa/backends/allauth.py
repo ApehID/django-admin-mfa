@@ -20,6 +20,10 @@ from .base import BaseBackend
 
 
 class AllauthBackend(BaseBackend):
+    """
+    Django Allauth Backend
+    """
+
     name = "allauth"
     model = Authenticator
 

@@ -2,8 +2,12 @@ from django.contrib import messages, admin
 from django.contrib.auth.mixins import AccessMixin
 from django.contrib.auth.views import LoginView
 from django.shortcuts import redirect
-from django.urls import reverse_lazy
+from django.urls import reverse_lazy, reverse
 from django.views.generic import TemplateView, FormView, View
+from django.views.decorators.debug import sensitive_post_parameters
+from django.contrib.auth import REDIRECT_FIELD_NAME
+from django.utils.decorators import method_decorator
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext_lazy as _
 from django.http import HttpResponse, Http404
 from django.core.exceptions import ValidationError
@@ -13,6 +17,7 @@ from .forms import (
     TOTPDeactivateForm,
     RecoveryCodesForm,
     MfaAuthenticateForm,
+    ReauthenticateForm,
 )
 from .backends import get_backend
 from .conf import settings
@@ -79,6 +84,7 @@ class AdminMfaIndexView(BaseAdminMfaMixin, TemplateView):
     template_name = settings.TEMPLATES.get("index") or "admin_mfa/index.html"
 
 
+@method_decorator(sensitive_post_parameters("code"), name="dispatch")
 class AdminMfaActivateView(BaseAdminMfaMixin, FormView):
     template_name = settings.TEMPLATES.get("activate") or "admin_mfa/activate.html"
     form_class = TOTPActivationForm
@@ -110,6 +116,7 @@ class AdminMfaActivateView(BaseAdminMfaMixin, FormView):
         return redirect("admin_mfa:recovery_codes")
 
 
+@method_decorator(sensitive_post_parameters("code"), name="dispatch")
 class AdminMfaDeactivateView(BaseAdminMfaMixin, FormView):
     success_url = reverse_lazy("admin_mfa:index")
     template_name = settings.TEMPLATES.get("deactivate") or "admin_mfa/deactivate.html"
@@ -132,6 +139,7 @@ class AdminMfaDeactivateView(BaseAdminMfaMixin, FormView):
         return redirect(self.success_url)
 
 
+@method_decorator(sensitive_post_parameters("code"), name="dispatch")
 class AdminMfaAuthenticateView(BaseAdminMfaMixin, FormView):
     template_name = (
         settings.TEMPLATES.get("authenticate") or "admin_mfa/authenticate.html"
@@ -140,6 +148,35 @@ class AdminMfaAuthenticateView(BaseAdminMfaMixin, FormView):
 
     def dispatch(self, request, *args, **kwargs):
         return super().dispatch(request, *args, **kwargs)
+
+
+class AdminMfaReauthenticateView(FormView):
+    template_name = (
+        settings.TEMPLATES.get("reauthenticate") or "admin_mfa/reauthenticate.html"
+    )
+    form_class = ReauthenticateForm
+
+    def dispatch(self, request, *args, **kwargs):
+        next_url = self.next_url = request.GET.get(REDIRECT_FIELD_NAME)
+        if not next_url:
+            self.next_url = reverse("admin:index")
+        if not url_has_allowed_host_and_scheme(
+            next_url,
+            allowed_hosts={request.get_host()},
+            require_https=request.is_secure(),
+        ):
+            raise Http404  # TODO
+        return super().dispatch(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        data = form.cleaned_data
+        request = self.request
+        user = request.user
+        if not user.check_password(data["password"]):
+            form.add_error("password", _("Password not match."))
+            return self.form_valid(form)
+        messages.success(request, "Re-Authenticated Successfully.")
+        return redirect(self.next_url)
 
 
 class AdminMfaRecoveryCodesView(BaseAdminMfaMixin, TemplateView):
@@ -161,6 +198,7 @@ class AdminMfaRecoveryCodesView(BaseAdminMfaMixin, TemplateView):
         return super().get_context_data(**kwargs)
 
 
+@method_decorator(sensitive_post_parameters("code"), name="dispatch")
 class AdminMfaRecoveryCodesGenView(BaseAdminMfaMixin, FormView):
     template_name = (
         settings.TEMPLATES.get("recovery_code_gen")

@@ -30,6 +30,15 @@ class MfaAuthenticateForm(forms.Form):
     )
 
 
+class ReauthenticateForm(forms.Form):
+    password = forms.CharField(
+        label=_("Password"),
+        widget=forms.PasswordInput(
+            attrs={"autocomplete": "password", "placeholder": "Re-Enter Password"}
+        ),
+    )
+
+
 class RecoveryCodesForm(forms.Form):
     code = forms.CharField(
         label=_("Verification Code"),
