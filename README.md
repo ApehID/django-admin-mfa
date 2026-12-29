@@ -1,4 +1,6 @@
-# Django Admin MFA
+<p align="center">
+  <img src="logo.png" width="250" alt="django-admin-mfa">
+</p>
 
 ![Static Badge](https://img.shields.io/badge/in-development-red)
 [![GitHub repo](https://img.shields.io/badge/github-repo-blue?logo=github)](https://github.com/RaphaelApeh/django-admin-mfa)
