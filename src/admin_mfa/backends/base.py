@@ -15,22 +15,37 @@ class BaseBackend(abc.ABC):
 
     @abc.abstractmethod
     def is_enabled(self, user, opt=None):
+        """
+        Return True if user has mfa enabled.
+        """
         return False
 
     @abc.abstractmethod
     def totp_activate(self, user, request=None, data=None):
+        """
+        Activate TOTP and Recovery Codes.
+        """
         raise NotImplementedError
 
     @abc.abstractmethod
     def totp_deactivate(self, user, request=None, data=None):
+        """
+        Deactivate user TOTP and Recovery codes.
+        """
         raise NotImplementedError
 
     @abc.abstractmethod
     def get_recovery_codes(self, user, request=None, data=None):
+        """
+        Get user unused recovery codes
+        """
         raise NotImplementedError
 
     @abc.abstractmethod
     def regenerate_recovery_codes(self, user, request=None, data=None):
+        """
+        Regenerate user recovery codes.
+        """
         raise NotImplementedError
 
     def get_model(self) -> type[Model]:
