@@ -124,7 +124,7 @@ class AllauthBackend(BaseBackend):
         ).first()
         if not auth:
             return False
-        return auth.wrap.validate_code(code)
+        return auth.wrap().validate_code(code)
 
     def verify(self, request, user, data):
         code = data['code']
