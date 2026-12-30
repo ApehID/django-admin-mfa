@@ -11,7 +11,7 @@ from django.utils.decorators import method_decorator
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext_lazy as _
 from django.http import HttpResponse, Http404
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ValidationError, PermissionDenied
 
 from .forms import (
     TOTPActivationForm,
@@ -31,7 +31,20 @@ _USER_SESSION_KEY = "_admin_mfa_user"
 _ADMIN_MFA_RECOVERY_CODES = "_admin_mfa_recovery_codes"
 
 
-class BaseAdminMfaMixin(AccessMixin):
+
+class AdminSiteMixin:
+
+    def __init__(self, **kwargs):
+        self._backend = None
+        super().__init__(**kwargs)
+        self.backend = self._backend = (
+            get_backend() if self._backend is None else self._backend
+        )
+        if self.site is None:
+            self.site = settings.ADMIN_SITE or admin.site
+
+
+class BaseAdminMfaMixin(AdminSiteMixin, AccessMixin):
     """Base mixin for admin MFA"""
 
     template_name: str
@@ -60,15 +73,6 @@ class BaseAdminMfaMixin(AccessMixin):
     def get_backend(self):
         return self._backend
 
-    def __init__(self, **kwargs):
-        self._backend = None
-        super().__init__(**kwargs)
-        self.backend = self._backend = (
-            get_backend() if self._backend is None else self._backend
-        )
-        if self.site is None:
-            self.site = settings.ADMIN_SITE or admin.site
-
     def dispatch(self, request, *args, **kwargs):
         assert self.site is not None
         if not self.site.has_permission(request):
@@ -76,10 +80,11 @@ class BaseAdminMfaMixin(AccessMixin):
         return super().dispatch(request, *args, **kwargs)
 
 
-class AdminMfaLoginView(BaseAdminMfaMixin, LoginView):
+class AdminMfaLoginView(AdminSiteMixin, LoginView):
     """
     Admin MFA login view.
     """
+    site = None
 
     def form_valid(self, form):
         request = self.request
@@ -153,31 +158,38 @@ class AdminMfaDeactivateView(BaseAdminMfaMixin, FormView):
 
 
 @method_decorator(sensitive_post_parameters("code"), name="dispatch")
-class AdminMfaAuthenticateView(FormView):
+class AdminMfaAuthenticateView(AdminSiteMixin, FormView):
     template_name = (
         settings.TEMPLATES.get("authenticate") or "admin_mfa/authenticate.html"
     )
     form_class = MfaAuthenticateForm
+    site = None
     user_pk_field_name = "pk"
+
+
+    def __init__(self, **kwargs):
+        self._user = None
+        super().__init__(**kwargs)
 
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated:
             messages.warning(request, _("User is already authenticated."))
             return redirect("admin_mfa:index")
-        user_pk = request.session.pop(_USER_SESSION_KEY, None)
+        
+        user_pk = request.session.get(_USER_SESSION_KEY, None)
         if user_pk is None:
-            raise Http404  # TODO
+            raise PermissionDenied
         try:
-            user_pk_field = UserModel._meta.get_field(self.user_pk_field_name)
-            self.user_pk = user_pk_field.to_python(user_pk)
+            self.user_pk = UserModel._meta.pk.to_python(user_pk)
         except ValidationError as err:
             raise ValueError(err.messages[0])
         return super().dispatch(request, *args, **kwargs)
 
     def get_user(self):
-        if not hasattr(self, "user_pk"):
-            return None
-        return UserModel._default_manager.get(**{self.user_pk_field_name: self.user_pk})
+        if self._user is not None:
+            return self._user
+        self._user = user = UserModel.objects.get(pk=self.user_pk)
+        return user
 
     def form_valid(self, form):
         site = self.site
@@ -185,18 +197,16 @@ class AdminMfaAuthenticateView(FormView):
         try:
             user = self.get_user()
         except UserModel.DoesNotExist:
-            form.add_error(None, _("User does not exists."))  # TODO: NOT SURE
+            form.add_error(None, _("User does not exists."))
             return self.form_invalid(form)
-        else:
-            if user is None:
-                form.add_error(None, _("User does not exists."))  # TODO: NOT SURE
-                return self.form_invalid(form)
-        backend = self.get_backend()
+        assert user is not None
+        backend = get_backend()
         data = form.cleaned_data
         if not backend.verify(request, user, data):
             form.add_error("code", _("Invalid Code."))
             return self.form_invalid(form)
         # Login
+        request.session.pop(_USER_SESSION_KEY)
         auth.login(request, user)
         return redirect(reverse("admin:index", current_app=site.name))
 

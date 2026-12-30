@@ -109,6 +109,30 @@ class AllauthBackend(BaseBackend):
             auth = recovery_flows.generate_recovery_codes(request)
         return auth.warp().get_unused_codes()
 
+    def _verify_recovery_codes(self, user, code):
+        auth = self.get_authenticators(user).filter(
+            type=Authenticator.Type.RECOVERY_CODES
+        ).first()
+        if not auth:
+            return False
+        recovery_codes = auth.wrap()
+        return recovery_codes.validate_code(code)
+
+    def _verify_totp(self, user, code):
+        auth = self.get_authenticators(user).filter(
+            type=Authenticator.Type.TOTP
+        ).first()
+        if not auth:
+            return False
+        return auth.wrap.validate_code(code)
+
+    def verify(self, request, user, data):
+        code = data['code']
+        auth = self.get_authenticators(user)
+        if not auth:
+            return False
+        return self._verify_totp(user, code) or self._verify_recovery_codes(user, code)
+
     def perform_login(self, request, user, redirect_url=None):
         record_authentication(request, user, method="password")
         allauth_perform_login(request, user, redirect_url)
