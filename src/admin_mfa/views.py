@@ -20,6 +20,7 @@ from .forms import (
     MfaAuthenticateForm,
     ReauthenticateForm,
 )
+from .decorators import reauthenticate_required, _REAUTH_KEY
 from .backends import get_backend
 from .conf import settings
 
@@ -103,6 +104,7 @@ class AdminMfaIndexView(BaseAdminMfaMixin, TemplateView):
 
 
 @method_decorator(sensitive_post_parameters("code"), name="dispatch")
+@method_decorator(reauthenticate_required(required=True), name="dispatch")
 class AdminMfaActivateView(BaseAdminMfaMixin, FormView):
     template_name = settings.TEMPLATES.get("activate") or "admin_mfa/activate.html"
     form_class = TOTPActivationForm
@@ -135,6 +137,7 @@ class AdminMfaActivateView(BaseAdminMfaMixin, FormView):
 
 
 @method_decorator(sensitive_post_parameters("code"), name="dispatch")
+@method_decorator(reauthenticate_required, name="dispatch")
 class AdminMfaDeactivateView(BaseAdminMfaMixin, FormView):
     success_url = reverse_lazy("admin_mfa:index")
     template_name = settings.TEMPLATES.get("deactivate") or "admin_mfa/deactivate.html"
@@ -211,7 +214,7 @@ class AdminMfaAuthenticateView(AdminSiteMixin, FormView):
         return redirect(reverse("admin:index", current_app=site.name))
 
 
-class AdminMfaReauthenticateView(FormView):
+class AdminMfaReauthenticateView(AdminSiteMixin, FormView):
     template_name = (
         settings.TEMPLATES.get("reauthenticate") or "admin_mfa/reauthenticate.html"
     )
@@ -220,13 +223,13 @@ class AdminMfaReauthenticateView(FormView):
     def dispatch(self, request, *args, **kwargs):
         next_url = self.next_url = request.GET.get(REDIRECT_FIELD_NAME)
         if not next_url:
-            self.next_url = reverse("admin:index")
-        if not url_has_allowed_host_and_scheme(
+            self.next_url = reverse("admin:index", current_app=self.site.name)
+        if next_url and not url_has_allowed_host_and_scheme(
             next_url,
             allowed_hosts={request.get_host()},
             require_https=request.is_secure(),
         ):
-            raise Http404  # TODO
+            raise PermissionDenied
         return super().dispatch(request, *args, **kwargs)
 
     def form_valid(self, form):
@@ -236,7 +239,8 @@ class AdminMfaReauthenticateView(FormView):
         if not user.check_password(data["password"]):
             form.add_error("password", _("Password not match."))
             return self.form_valid(form)
-        messages.success(request, "Re-Authenticated Successfully.")
+        request.session[_REAUTH_KEY] = True
+        messages.success(request, _("Re-Authenticated Successfully."))
         return redirect(self.next_url)
 
 

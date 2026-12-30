@@ -76,6 +76,7 @@ class AllauthBackend(BaseBackend):
         if not form.is_valid():
             raise ValidationError(form.errors)
         with transaction.atomic(), suppress(ReauthenticationRequired):
+                # Use custom reauthenticate method
                 _, recovery_auth = flows.activate_totp(request, form)
         if recovery_auth is None:
             return []

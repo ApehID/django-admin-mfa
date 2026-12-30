@@ -46,5 +46,9 @@ class Settings:
         """
         return self._settings("RECOVERY_CODES_COUNT", 10)
 
+    @property
+    def REAUTH_MANDATORY(self):
+        return self._settings("REAUTH_MANDATORY", True)
+
 
 settings = Settings("ADMIN_MFA")
