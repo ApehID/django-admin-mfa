@@ -79,8 +79,11 @@ class BaseBackend(abc.ABC):
         }
 
     def recovery_enabled(self, user):
-        return self.get_model().objects.filter(type=self.model.Type.RECOVERY_CODES)\
+        return (
+            self.get_model()
+            .objects.filter(type=self.model.Type.RECOVERY_CODES)
             .exists()
+        )
 
     def extra_urls(self, site):
         return []
