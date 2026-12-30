@@ -1,11 +1,12 @@
-from django.contrib import messages, admin
+from django.contrib import messages, admin, auth
 from django.contrib.auth.mixins import AccessMixin
 from django.contrib.auth.views import LoginView
+from django.contrib.sites.shortcuts import get_current_site
 from django.shortcuts import redirect
 from django.urls import reverse_lazy, reverse
 from django.views.generic import TemplateView, FormView, View
 from django.views.decorators.debug import sensitive_post_parameters
-from django.contrib.auth import REDIRECT_FIELD_NAME
+from django.contrib.auth import REDIRECT_FIELD_NAME, get_user_model
 from django.utils.decorators import method_decorator
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext_lazy as _
@@ -23,23 +24,30 @@ from .backends import get_backend
 from .conf import settings
 
 
+UserModel = get_user_model()
+
+_USER_SESSION_KEY = "_admin_mfa_user"
+
+_ADMIN_MFA_RECOVERY_CODES = "_admin_mfa_recovery_codes"
+
+
 class BaseAdminMfaMixin(AccessMixin):
-    """Base mixin for admin mfa"""
+    """Base mixin for admin MFA"""
 
     template_name: str
     site = None  # Admin site
-    view_name = None
-    backend = get_backend()
 
     def mfa_context(self, request, **kwargs):
         extra_context = self.backend.extra_context(request)
+        current_site = get_current_site(request)
         context = {
             **self.site.each_context(request),
             **extra_context,
-            # **self.get_context_data(),
             "MFA_SUPPORTED_TYPES": settings.METHODS,
             "is_mfa_enabled": self.get_backend().is_enabled(request.user),
             "mfa_backend": self.get_backend(),
+            "site": current_site,
+            "site_name": current_site.name,
             **kwargs,
         }
         return context
@@ -55,27 +63,32 @@ class BaseAdminMfaMixin(AccessMixin):
     def __init__(self, **kwargs):
         self._backend = None
         super().__init__(**kwargs)
-        self._backend = get_backend()
-
-    def dispatch(self, request, *args, **kwargs):
+        self.backend = self._backend = (
+            get_backend() if self._backend is None else self._backend
+        )
         if self.site is None:
             self.site = settings.ADMIN_SITE or admin.site
+
+    def dispatch(self, request, *args, **kwargs):
         assert self.site is not None
         if not self.site.has_permission(request):
             return self.handle_no_permission()
         return super().dispatch(request, *args, **kwargs)
 
 
-class AdminMfaLoginView(LoginView):
-    redirect_url = None
+class AdminMfaLoginView(BaseAdminMfaMixin, LoginView):
+    """
+    Admin MFA login view.
+    """
 
     def form_valid(self, form):
-        assert self.request is not None
+        request = self.request
         user = form.get_user()
         backend = get_backend()
-        if hasattr(backend, "perform_login"):
-            return backend.perform_login(self.request, user, self.redirect_url)
-        return super().form_valid(form)
+        if not backend.is_enabled(user):
+            return super().form_valid(form)
+        request.session[_USER_SESSION_KEY] = user.pk
+        return redirect("admin_mfa:authenticate")
 
 
 class AdminMfaIndexView(BaseAdminMfaMixin, TemplateView):
@@ -111,7 +124,7 @@ class AdminMfaActivateView(BaseAdminMfaMixin, FormView):
         except ValidationError as e:
             form.add_error(None, str(e.messages[0]))
             return self.form_invalid(form)
-        request.session["admin_mfa_recovery_codes"] = recovery_codes
+        request.session[_ADMIN_MFA_RECOVERY_CODES] = recovery_codes
         messages.success(request, _("MFA has been successfully activated."))
         return redirect("admin_mfa:recovery_codes")
 
@@ -140,14 +153,52 @@ class AdminMfaDeactivateView(BaseAdminMfaMixin, FormView):
 
 
 @method_decorator(sensitive_post_parameters("code"), name="dispatch")
-class AdminMfaAuthenticateView(BaseAdminMfaMixin, FormView):
+class AdminMfaAuthenticateView(FormView):
     template_name = (
         settings.TEMPLATES.get("authenticate") or "admin_mfa/authenticate.html"
     )
     form_class = MfaAuthenticateForm
+    user_pk_field_name = "pk"
 
     def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            messages.warning(request, _("User is already authenticated."))
+            return redirect("admin_mfa:index")
+        user_pk = request.session.pop(_USER_SESSION_KEY, None)
+        if user_pk is None:
+            raise Http404  # TODO
+        try:
+            user_pk_field = UserModel._meta.get_field(self.user_pk_field_name)
+            self.user_pk = user_pk_field.to_python(user_pk)
+        except ValidationError as err:
+            raise ValueError(err.messages[0])
         return super().dispatch(request, *args, **kwargs)
+
+    def get_user(self):
+        if not hasattr(self, "user_pk"):
+            return None
+        return UserModel._default_manager.get(**{self.user_pk_field_name: self.user_pk})
+
+    def form_valid(self, form):
+        site = self.site
+        request = self.request
+        try:
+            user = self.get_user()
+        except UserModel.DoesNotExist:
+            form.add_error(None, _("User does not exists."))  # TODO: NOT SURE
+            return self.form_invalid(form)
+        else:
+            if user is None:
+                form.add_error(None, _("User does not exists."))  # TODO: NOT SURE
+                return self.form_invalid(form)
+        backend = self.get_backend()
+        data = form.cleaned_data
+        if not backend.verify(request, user, data):
+            form.add_error("code", _("Invalid Code."))
+            return self.form_invalid(form)
+        # Login
+        auth.login(request, user)
+        return redirect(reverse("admin:index", current_app=site.name))
 
 
 class AdminMfaReauthenticateView(FormView):
@@ -188,13 +239,17 @@ class AdminMfaRecoveryCodesView(BaseAdminMfaMixin, TemplateView):
         if not self.get_backend().is_enabled(request.user):
             messages.warning(request, _("MFA is not enabled."))
             return redirect("admin_mfa:index")
+        if _ADMIN_MFA_RECOVERY_CODES in request.session:
+            messages.warning(
+                request, _("Recovery codes are only going to be display once.")
+            )
         return super().dispatch(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
-        request = self.request
-        kwargs["unused_codes"] = self.request.session.pop(
-            "admin_mfa_recovery_codes", []
-        ) or self.get_backend().get_recovery_codes(request.user, request)
+        unused_codes = self.request.session.pop(_ADMIN_MFA_RECOVERY_CODES, [])
+        if not unused_codes:
+            unused_codes = ["******" for _ in range(10)]  # TODO: NOT SURE
+        kwargs["unused_codes"] = unused_codes
         return super().get_context_data(**kwargs)
 
 
@@ -215,7 +270,7 @@ class AdminMfaRecoveryCodesGenView(BaseAdminMfaMixin, FormView):
         except ValidationError as err:
             form.add_error("code", err.messages[0])
             return self.form_invalid(form)
-        request.session["admin_mfa_recovery_codes"] = codes
+        request.session[_ADMIN_MFA_RECOVERY_CODES] = codes
         return redirect("admin_mfa:recovery_codes")
 
 

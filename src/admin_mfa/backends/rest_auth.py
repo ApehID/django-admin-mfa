@@ -69,3 +69,9 @@ class RestAuthBackend(BaseBackend):
 
     def get_recovery_codes(self, user, request=None, data=None):
         return RecoveryCodes.get_unused_codes(user)
+
+    def verify(self, request, user, data):
+        code = data.get("code")
+        if not code:
+            return False
+        return TOTP.validate_code(user, code) or RecoveryCodes.validate_code(user, code)

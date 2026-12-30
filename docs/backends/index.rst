@@ -11,8 +11,6 @@ Available backends
 
 ``django-allauth``
 
-``django-mfa2``
-
-``two-factor``
-
 ``django-mfa``
+
+``dj-rest-auth``

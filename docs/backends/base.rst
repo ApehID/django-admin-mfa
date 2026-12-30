@@ -13,21 +13,3 @@ API Reference
 
         :param user: Django user instance.
         :returns: bool.
-
-    .. py:method:: index_view(request, default=None, **kwargs)
-
-        Handle the MFA index view.
-
-        :param request: Django HTTP request.
-
-        :returns: HttpResponse
-
-    .. py:method:: authenticate_view(request, default=None, **kwargs)
-
-        Handle the MFA login.
-
-        :param request: Django HTTP request.
-
-        :param default: Default view configuration.
-
-        :returns: HttpResponse

@@ -48,6 +48,10 @@ class BaseBackend(abc.ABC):
         """
         raise NotImplementedError
 
+    @abc.abstractmethod
+    def verify(self, request, user, data):
+        raise NotImplementedError
+
     def get_model(self) -> type[Model]:
         assert (
             self.model is not None
